@@ -58,9 +58,9 @@ class LocalReminderService {
     try {
       tzdata.initializeTimeZones();
       final local = await FlutterTimezone.getLocalTimezone();
-      tz.setLocalLocation(tz.getLocation(local.identifier));
+      tz.setLocalLocation(tz.getLocation(local));
       await _plugin.initialize(
-        settings: const InitializationSettings(
+        const InitializationSettings(
           android: AndroidInitializationSettings('@mipmap/ic_launcher'),
         ),
       );
@@ -138,11 +138,11 @@ class LocalReminderService {
     }
     try {
       await _plugin.zonedSchedule(
-        id: plan.id,
-        title: plan.title,
-        body: plan.body,
-        scheduledDate: tz.TZDateTime.from(plan.scheduledAt, tz.local),
-        notificationDetails: _details(plan),
+        plan.id,
+        plan.title,
+        plan.body,
+        tz.TZDateTime.from(plan.scheduledAt, tz.local),
+        _details(plan),
         // Inexact keeps battery use low and needs no exact-alarm permission.
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       );
@@ -166,16 +166,16 @@ class LocalReminderService {
     await initialize();
     if (!_nativeReady) return;
     await _plugin.show(
-      id: plan.id,
-      title: plan.title,
-      body: plan.body,
-      notificationDetails: _details(plan),
+      plan.id,
+      plan.title,
+      plan.body,
+      _details(plan),
     );
   }
 
   Future<void> cancelReminder(int id) async {
     _scheduled.remove(id);
-    if (_nativeReady) await _plugin.cancel(id: id);
+    if (_nativeReady) await _plugin.cancel(id);
   }
 
   Future<void> cancelAll() async {

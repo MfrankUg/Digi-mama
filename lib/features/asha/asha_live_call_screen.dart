@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math' as math;
-
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -100,6 +99,7 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
   Future<void> _startCamera({CameraDescription? use}) async {
     try {
       if (_cameras.isEmpty) _cameras = await availableCameras();
+      if (!mounted || !_cameraOn) return;
       if (_cameras.isEmpty) {
         setState(() => _cameraNote = 'No camera found on this device.');
         return;
@@ -117,7 +117,7 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
         enableAudio: false, // the microphone is used for talking to Asha
       );
       await controller.initialize();
-      if (!mounted) {
+      if (!mounted || !_cameraOn) {
         await controller.dispose();
         return;
       }
@@ -176,6 +176,7 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
   Future<void> _say(String text, {void Function()? mood}) async {
     final turn = ++_turn;
     await _voice.stopListening();
+    if (!mounted || turn != _turn) return;
     mood?.call();
     _asha.isSpeaking = true;
     setState(() {
@@ -250,6 +251,7 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
   }) async {
     final turn = ++_turn;
     await _voice.stopListening();
+    if (!mounted || turn != _turn) return;
     _asha.isListening = false;
     _asha.isThinking = true;
     setState(() {
@@ -285,8 +287,9 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
       _asha.happyJump();
       return;
     }
-    _turn++;
+    final turn = ++_turn;
     await _voice.stopSpeaking();
+    if (!mounted || turn != _turn) return;
     _asha.isSpeaking = false;
     _listen();
   }
@@ -294,8 +297,9 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
   Future<void> _toggleMute() async {
     setState(() => _muted = !_muted);
     if (_muted) {
-      _turn++;
+      final turn = ++_turn;
       await _voice.stopListening();
+      if (!mounted || turn != _turn) return;
       _asha.isListening = false;
       if (_phase == LiveCallPhase.listening) {
         setState(() => _phase = LiveCallPhase.muted);
@@ -322,9 +326,9 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
     _turn++;
     await _voice.stopListening();
     await _voice.stopSpeaking();
+    if (!mounted) return;
     _asha.isListening = false;
     _asha.isSpeaking = false;
-    if (!mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         settings: const RouteSettings(name: '/sos'),

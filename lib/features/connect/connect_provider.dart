@@ -14,6 +14,7 @@ class CommunityForumNotifier extends StateNotifier<List<CommunityPost>> {
       content:
           'Adding groundnut sauce with dodo and a small orange after lunch really helped my energy this week. What local iron-rich meals are other mamas enjoying?',
       timeAgo: '2h',
+      avatarAsset: 'assets/images/dr-grace.jpg',
       likesCount: 14,
       replies: [
         CommunityReply(
@@ -21,6 +22,7 @@ class CommunityForumNotifier extends StateNotifier<List<CommunityPost>> {
           authorName: 'Amina K.',
           text: 'Mukene with nakati and sweet potatoes has been my favourite!',
           timeAgo: '1h',
+          avatarAsset: 'assets/images/crushing_it_belly.jpg',
         ),
       ],
     ),
@@ -32,6 +34,7 @@ class CommunityForumNotifier extends StateNotifier<List<CommunityPost>> {
       content:
           'Reminder to pack your maternity card and a bottle of boiled water before antenatal morning visits at Kawempe. Arriving before 8 AM made the queue much faster.',
       timeAgo: '5h',
+      avatarAsset: 'assets/images/midwife-sarah.jpg',
       likesCount: 21,
       replies: [],
     ),
@@ -51,6 +54,7 @@ class CommunityForumNotifier extends StateNotifier<List<CommunityPost>> {
           authorName: 'Brenda M.',
           text: 'You are doing wonderfully, Mama! Resting whenever baby sleeps helped me so much.',
           timeAgo: '19h',
+          avatarAsset: 'assets/images/avatar-sarah.jpg',
         ),
       ],
     ),
@@ -72,6 +76,7 @@ class CommunityForumNotifier extends StateNotifier<List<CommunityPost>> {
       topic: topic,
       content: cleaned,
       timeAgo: 'Just now',
+      avatarAsset: isAnonymous ? null : 'assets/images/avatar-sarah.jpg',
       isAnonymous: isAnonymous,
     );
     state = [post, ...state];
@@ -102,6 +107,7 @@ class CommunityForumNotifier extends StateNotifier<List<CommunityPost>> {
       authorName: authorName,
       text: cleaned,
       timeAgo: 'Just now',
+      avatarAsset: 'assets/images/avatar-sarah.jpg',
     );
     state = [
       for (final post in state)

@@ -28,6 +28,8 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
   String _selectedTopic = 'All';
+  final Set<String> _bookmarkedPostIds = {};
+  final Set<String> _repostedPostIds = {};
 
   static const _topics = ['All', 'Pregnancy', 'Nutrition', 'Clinic Tips', 'Support'];
   static const _postTopics = ['Pregnancy', 'Nutrition', 'Clinic Tips', 'Support'];
@@ -50,13 +52,6 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
   String _formatUgx(int amount) {
     return 'UGX ${NumberFormat('#,###').format(amount)}';
   }
-
-  Color _topicColor(String topic) => switch (topic) {
-        'Nutrition' => DigiMamaColors.lightMint,
-        'Clinic Tips' => DigiMamaColors.skyCard,
-        'Support' => DigiMamaColors.coralCard,
-        _ => DigiMamaColors.butterCard,
-      };
 
   void _openComposePostSheet() {
     final textCtrl = TextEditingController();
@@ -200,26 +195,40 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
                         color: DigiMamaColors.lightMint,
                         borderRadius: BorderRadius.circular(16),
                       ),
-                      child: Column(
+                      child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                rep.authorName,
-                                style: DigiMamaTypography.caption(
-                                  color: DigiMamaColors.primaryTeal,
-                                ).copyWith(fontWeight: FontWeight.w700),
-                              ),
-                              Text(
-                                rep.timeAgo,
-                                style: DigiMamaTypography.caption(),
-                              ),
-                            ],
+                          _buildAvatar(
+                            authorName: rep.authorName,
+                            avatarAsset: rep.avatarAsset,
+                            radius: 15,
                           ),
-                          const SizedBox(height: 4),
-                          Text(rep.text, style: DigiMamaTypography.body()),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      rep.authorName,
+                                      style: DigiMamaTypography.caption(
+                                        color: DigiMamaColors.primaryTeal,
+                                      ).copyWith(fontWeight: FontWeight.w700),
+                                    ),
+                                    Text(
+                                      rep.timeAgo,
+                                      style: DigiMamaTypography.caption(),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Text(rep.text, style: DigiMamaTypography.body()),
+                              ],
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -519,92 +528,87 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
       backgroundColor: DigiMamaColors.canvas,
       body: SafeArea(
         bottom: false,
-        child: Stack(
+        child: Column(
           children: [
-            Column(
-              children: [
-                // X-Style Header: Centered DigiMama Logo + 2-Tab Bar (Community | Insurance)
-                Container(
-                  color: DigiMamaColors.surfaceWhite,
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(top: 10, bottom: 4),
-                        child: Center(
-                          child: Image.asset(
-                            'assets/images/Mother-and-Baby-Embrace-Logo.png',
-                            width: 38,
-                            height: 38,
-                            fit: BoxFit.contain,
-                            semanticLabel: 'DigiMama logo',
-                          ),
-                        ),
+            // X-Style Header: Centered DigiMama Logo + 2-Tab Bar (Community | Insurance)
+            Container(
+              color: DigiMamaColors.surfaceWhite,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10, bottom: 4),
+                    child: Center(
+                      child: Image.asset(
+                        'assets/images/Mother-and-Baby-Embrace-Logo.png',
+                        width: 38,
+                        height: 38,
+                        fit: BoxFit.contain,
+                        semanticLabel: 'DigiMama logo',
                       ),
-                      TabBar(
-                        controller: _tabController,
-                        labelColor: DigiMamaColors.textHeading,
-                        unselectedLabelColor: DigiMamaColors.textSecondary,
-                        labelStyle: DigiMamaTypography.bodyMedium().copyWith(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14.5,
-                        ),
-                        unselectedLabelStyle:
-                            DigiMamaTypography.bodyMedium().copyWith(
-                          fontWeight: FontWeight.w500,
-                          fontSize: 14.5,
-                        ),
-                        indicatorColor: DigiMamaColors.primaryTeal,
-                        indicatorWeight: 3,
-                        indicatorSize: TabBarIndicatorSize.label,
-                        dividerColor: DigiMamaColors.borderSubtle,
-                        tabs: [
-                          Tab(text: strings.communityTab),
-                          Tab(text: strings.insuranceTab),
-                        ],
-                      ),
+                    ),
+                  ),
+                  TabBar(
+                    controller: _tabController,
+                    labelColor: DigiMamaColors.textHeading,
+                    unselectedLabelColor: DigiMamaColors.textSecondary,
+                    labelStyle: DigiMamaTypography.bodyMedium().copyWith(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14.5,
+                    ),
+                    unselectedLabelStyle: DigiMamaTypography.bodyMedium()
+                        .copyWith(fontWeight: FontWeight.w500, fontSize: 14.5),
+                    indicatorColor: DigiMamaColors.primaryTeal,
+                    indicatorWeight: 3,
+                    indicatorSize: TabBarIndicatorSize.label,
+                    dividerColor: DigiMamaColors.borderSubtle,
+                    tabs: [
+                      Tab(text: strings.communityTab),
+                      Tab(text: strings.insuranceTab),
                     ],
                   ),
-                ),
+                ],
+              ),
+            ),
 
-                // Swipeable Tab Content
-                Expanded(
-                  child: TabBarView(
+            // Swipeable Tab Content + Floating + Compose Button safely above bottom nav
+            Expanded(
+              child: Stack(
+                children: [
+                  TabBarView(
                     controller: _tabController,
                     children: [
                       _buildCommunityTab(),
                       _buildInsuranceTab(),
                     ],
                   ),
-                ),
-
-                // Floating Black Rounded Bottom Navigation Bar
-                DigiMamaFloatingBottomNav(
-                  activeTab: DigiMamaNavTab.learn,
-                  onSelect: widget.onSelectTab,
-                  labels: navLabels,
-                ),
-              ],
+                  if (_tabController.index == 0)
+                    Positioned(
+                      right: 18,
+                      bottom: 16,
+                      child: Semantics(
+                        button: true,
+                        label: 'New community post',
+                        child: FloatingActionButton(
+                          heroTag: 'connect_new_post_fab',
+                          onPressed: _openComposePostSheet,
+                          backgroundColor: DigiMamaColors.primaryTeal,
+                          foregroundColor: Colors.white,
+                          elevation: 4,
+                          shape: const CircleBorder(),
+                          child: const Icon(Icons.add_rounded, size: 30),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
 
-            // X-Style Floating + Compose Button (shown on Community tab)
-            if (_tabController.index == 0)
-              Positioned(
-                right: 20,
-                bottom: 94,
-                child: Semantics(
-                  button: true,
-                  label: 'New community post',
-                  child: FloatingActionButton(
-                    heroTag: 'connect_new_post_fab',
-                    onPressed: _openComposePostSheet,
-                    backgroundColor: DigiMamaColors.primaryTeal,
-                    foregroundColor: Colors.white,
-                    elevation: 4,
-                    shape: const CircleBorder(),
-                    child: const Icon(Icons.add_rounded, size: 30),
-                  ),
-                ),
-              ),
+            // Floating Black Rounded Bottom Navigation Bar
+            DigiMamaFloatingBottomNav(
+              activeTab: DigiMamaNavTab.learn,
+              onSelect: widget.onSelectTab,
+              labels: navLabels,
+            ),
           ],
         ),
       ),
@@ -617,225 +621,312 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
         ? allPosts
         : allPosts.where((p) => p.topic == _selectedTopic).toList();
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 90),
-      children: [
-        // Topic filter pills
-        SizedBox(
-          height: 38,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: _topics.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 8),
-            itemBuilder: (_, idx) {
-              final topic = _topics[idx];
-              final selected = _selectedTopic == topic;
-              return ChoiceChip(
-                label: Text(topic),
-                selected: selected,
-                onSelected: (_) => setState(() => _selectedTopic = topic),
-                selectedColor: DigiMamaColors.charcoal,
-                backgroundColor: Colors.white,
-                labelStyle: DigiMamaTypography.caption(
-                  color: selected ? Colors.white : DigiMamaColors.textPrimary,
-                ).copyWith(fontWeight: FontWeight.w600),
-                shape: const StadiumBorder(),
-                side: BorderSide(
-                  color: selected
-                      ? DigiMamaColors.charcoal
-                      : DigiMamaColors.borderSubtle,
-                ),
-                showCheckmark: false,
-              );
-            },
+    return ColoredBox(
+      color: Colors.white,
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: 96),
+        children: [
+          // Clean flat topic strip with hairline divider
+          Container(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              border: Border(
+                bottom: BorderSide(color: Color(0xFFEFF3F4), width: 1),
+              ),
+            ),
+            child: SizedBox(
+              height: 32,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: _topics.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (_, idx) {
+                  final topic = _topics[idx];
+                  final selected = _selectedTopic == topic;
+                  return InkWell(
+                    onTap: () => setState(() => _selectedTopic = topic),
+                    borderRadius: BorderRadius.circular(99),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? const Color(0xFF0F1419)
+                            : const Color(0xFFF3F4F6),
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      child: Center(
+                        child: Text(
+                          topic,
+                          style: DigiMamaTypography.caption(
+                            color: selected
+                                ? Colors.white
+                                : const Color(0xFF536471),
+                          ).copyWith(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
           ),
+
+          if (posts.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 64, horizontal: 24),
+              child: Column(
+                children: [
+                  const Icon(
+                    Icons.forum_outlined,
+                    size: 40,
+                    color: Color(0xFF536471),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'No posts yet',
+                    style: DigiMamaTypography.cardTitle(),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Tap + to start a conversation with other mamas.',
+                    textAlign: TextAlign.center,
+                    style: DigiMamaTypography.caption(
+                      color: const Color(0xFF536471),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            for (final post in posts) _buildXPostRow(post),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAvatar({
+    required String authorName,
+    String? avatarAsset,
+    bool isAnonymous = false,
+    double radius = 20,
+  }) {
+    final diameter = radius * 2;
+    if (isAnonymous) {
+      return CircleAvatar(
+        radius: radius,
+        backgroundColor: const Color(0xFFEFF3F4),
+        child: Icon(
+          Icons.shield_outlined,
+          size: radius * 0.9,
+          color: const Color(0xFF536471),
         ),
+      );
+    }
+    if (avatarAsset != null && avatarAsset.isNotEmpty) {
+      return ClipOval(
+        child: Image.asset(
+          avatarAsset,
+          width: diameter,
+          height: diameter,
+          fit: BoxFit.cover,
+          semanticLabel: '$authorName profile photo',
+        ),
+      );
+    }
+    final initial = authorName.isNotEmpty ? authorName[0].toUpperCase() : 'M';
+    return CircleAvatar(
+      radius: radius,
+      backgroundColor: DigiMamaColors.lightMint,
+      child: Text(
+        initial,
+        style: DigiMamaTypography.bodyMedium(
+          color: DigiMamaColors.primaryTeal,
+        ).copyWith(fontWeight: FontWeight.w700, fontSize: radius * 0.72),
+      ),
+    );
+  }
 
-        const SizedBox(height: 12),
+  Widget _buildXPostRow(CommunityPost post) {
+    final handle = post.isAnonymous
+        ? '@anonymous'
+        : '@${post.authorName.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '')}';
+    final isBookmarked = _bookmarkedPostIds.contains(post.id);
+    final isReposted = _repostedPostIds.contains(post.id);
+    final repostCount = (post.likesCount ~/ 3) + (isReposted ? 1 : 0);
+    final topicTag = '#${post.topic.replaceAll(' ', '')}';
 
-        if (posts.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 56),
-            child: Column(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        InkWell(
+          onTap: () => _openRepliesSheet(post),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
-                  Icons.forum_outlined,
-                  size: 44,
-                  color: DigiMamaColors.textSubtle,
+                // Left column: 40px circular profile photo
+                _buildAvatar(
+                  authorName: post.authorName,
+                  avatarAsset: post.avatarAsset,
+                  isAnonymous: post.isAnonymous,
+                  radius: 20,
                 ),
-                const SizedBox(height: 10),
-                Text(
-                  'No posts yet',
-                  style: DigiMamaTypography.cardTitle(),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Tap + to start a conversation with other mamas.',
-                  textAlign: TextAlign.center,
-                  style: DigiMamaTypography.caption(),
+                const SizedBox(width: 11),
+                // Right column: Header + Body + X Action Bar
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Single-line X-style header: Name + Verified + @handle · time + more
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    post.authorName,
+                                    style: DigiMamaTypography.bodyMedium(
+                                      color: const Color(0xFF0F1419),
+                                    ).copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 15,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                if (!post.isAnonymous) ...[
+                                  const SizedBox(width: 3),
+                                  const Icon(
+                                    Icons.verified_rounded,
+                                    size: 15,
+                                    color: Color(0xFF1D9BF0),
+                                  ),
+                                ],
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    '$handle · ${post.timeAgo}',
+                                    style: DigiMamaTypography.caption(
+                                      color: const Color(0xFF536471),
+                                    ).copyWith(fontSize: 13.5),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(
+                            Icons.more_vert_rounded,
+                            size: 17,
+                            color: Color(0xFF536471),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 3),
+                      // Clean post text + inline hashtag
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: post.content,
+                              style: DigiMamaTypography.body(
+                                color: const Color(0xFF0F1419),
+                              ).copyWith(fontSize: 15, height: 1.38),
+                            ),
+                            TextSpan(
+                              text: '  $topicTag',
+                              style: DigiMamaTypography.body(
+                                color: DigiMamaColors.primaryTeal,
+                              ).copyWith(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      // X-style bottom action bar
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          _XActionButton(
+                            icon: Icons.chat_bubble_outline_rounded,
+                            label: '${post.replies.length}',
+                            onTap: () => _openRepliesSheet(post),
+                          ),
+                          _XActionButton(
+                            icon: Icons.repeat_rounded,
+                            label: '$repostCount',
+                            active: isReposted,
+                            activeColor: const Color(0xFF00BA7C),
+                            onTap: () => setState(() {
+                              if (isReposted) {
+                                _repostedPostIds.remove(post.id);
+                              } else {
+                                _repostedPostIds.add(post.id);
+                              }
+                            }),
+                          ),
+                          _XActionButton(
+                            icon: post.isLiked
+                                ? Icons.favorite_rounded
+                                : Icons.favorite_border_rounded,
+                            label: '${post.likesCount}',
+                            active: post.isLiked,
+                            activeColor: const Color(0xFFF91880),
+                            onTap: () => ref
+                                .read(communityForumProvider.notifier)
+                                .toggleLike(post.id),
+                          ),
+                          _XActionButton(
+                            icon: isBookmarked
+                                ? Icons.bookmark_rounded
+                                : Icons.bookmark_border_rounded,
+                            active: isBookmarked,
+                            activeColor: DigiMamaColors.primaryTeal,
+                            onTap: () => setState(() {
+                              if (isBookmarked) {
+                                _bookmarkedPostIds.remove(post.id);
+                              } else {
+                                _bookmarkedPostIds.add(post.id);
+                              }
+                            }),
+                          ),
+                          _XActionButton(
+                            icon: Icons.share_outlined,
+                            onTap: () {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Post link copied to share.'),
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
-          )
-        else
-          ...posts.map((post) {
-            final initial = post.authorName.isNotEmpty
-                ? post.authorName[0].toUpperCase()
-                : 'M';
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(22),
-                  boxShadow: DigiMamaShadows.softCard,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 20,
-                          backgroundColor: post.isAnonymous
-                              ? DigiMamaColors.canvas
-                              : DigiMamaColors.lightMint,
-                          child: post.isAnonymous
-                              ? const Icon(
-                                  Icons.shield_outlined,
-                                  size: 18,
-                                  color: DigiMamaColors.textSecondary,
-                                )
-                              : Text(
-                                  initial,
-                                  style: DigiMamaTypography.bodyMedium(
-                                    color: DigiMamaColors.primaryTeal,
-                                  ).copyWith(fontWeight: FontWeight.w700),
-                                ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                post.authorName,
-                                style: DigiMamaTypography.bodyMedium()
-                                    .copyWith(fontWeight: FontWeight.w700),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              Text(
-                                '${post.stageLabel} · ${post.timeAgo}',
-                                style: DigiMamaTypography.caption(
-                                  color: DigiMamaColors.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _topicColor(post.topic),
-                            borderRadius: BorderRadius.circular(99),
-                          ),
-                          child: Text(
-                            post.topic,
-                            style: DigiMamaTypography.caption(
-                              color: DigiMamaColors.charcoal,
-                            ).copyWith(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      post.content,
-                      style: DigiMamaTypography.body(
-                        color: DigiMamaColors.textPrimary,
-                      ).copyWith(height: 1.45),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        InkWell(
-                          onTap: () => ref
-                              .read(communityForumProvider.notifier)
-                              .toggleLike(post.id),
-                          borderRadius: BorderRadius.circular(99),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  post.isLiked
-                                      ? Icons.favorite_rounded
-                                      : Icons.favorite_border_rounded,
-                                  size: 19,
-                                  color: post.isLiked
-                                      ? const Color(0xFFEC4899)
-                                      : DigiMamaColors.textSecondary,
-                                ),
-                                const SizedBox(width: 5),
-                                Text(
-                                  '${post.likesCount}',
-                                  style: DigiMamaTypography.caption(
-                                    color: post.isLiked
-                                        ? const Color(0xFFEC4899)
-                                        : DigiMamaColors.textSecondary,
-                                  ).copyWith(fontWeight: FontWeight.w600),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        InkWell(
-                          onTap: () => _openRepliesSheet(post),
-                          borderRadius: BorderRadius.circular(99),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.chat_bubble_outline_rounded,
-                                  size: 18,
-                                  color: DigiMamaColors.textSecondary,
-                                ),
-                                const SizedBox(width: 5),
-                                Text(
-                                  '${post.replies.length} Replies',
-                                  style: DigiMamaTypography.caption(
-                                    color: DigiMamaColors.textSecondary,
-                                  ).copyWith(fontWeight: FontWeight.w600),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }),
+          ),
+        ),
+        const Divider(height: 1, thickness: 1, color: Color(0xFFEFF3F4)),
       ],
     );
   }
@@ -1175,6 +1266,51 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
           ),
         ],
       ],
+    );
+  }
+}
+
+class _XActionButton extends StatelessWidget {
+  const _XActionButton({
+    required this.icon,
+    this.label,
+    this.active = false,
+    this.activeColor,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String? label;
+  final bool active;
+  final Color? activeColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = active
+        ? (activeColor ?? const Color(0xFF0F1419))
+        : const Color(0xFF536471);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(99),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 18, color: color),
+            if (label != null) ...[
+              const SizedBox(width: 4),
+              Text(
+                label!,
+                style: DigiMamaTypography.caption(
+                  color: color,
+                ).copyWith(fontSize: 12.5, fontWeight: FontWeight.w500),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

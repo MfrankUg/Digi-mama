@@ -12,7 +12,7 @@ import '../asha/asha_controller.dart';
 
 /// Iconic DigiMama Home Dashboard:
 /// - Top brand bar (HomeScreen only) with DigiMama logo, name & notification bell
-/// - Greeting row with profile avatar & "Hello, <name>"
+/// - Greeting row with profile avatar & "Hello, `<name>`"
 /// - "Baby growth Overview" + Month/Week/Trimester selector
 /// - Translucent 3D baby-in-womb centerpiece + two tilted frosted-glass stat cards
 /// - Mint-green rounded bottom panel with "AI Smart Pregnancy Insights" bar
@@ -272,35 +272,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Brand Header (HomeScreen only): Centered DigiMama Logo + Name
+                          // Brand Header (HomeScreen only): Centered Logo
                           Center(
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Image.asset(
-                                  'assets/images/Mother-and-Baby-Embrace-Logo.png',
-                                  width: 48,
-                                  height: 48,
-                                  fit: BoxFit.contain,
-                                  semanticLabel: '${strings.appName} logo',
-                                ),
-                                const SizedBox(width: 10),
-                                Flexible(
-                                  child: Text(
-                                    strings.appName,
-                                    style:
-                                        DigiMamaTypography.sectionTitle(
-                                          color: DigiMamaColors.deepTeal,
-                                        ).copyWith(
-                                          fontSize: 24,
-                                          fontWeight: FontWeight.w700,
-                                          letterSpacing: -0.4,
-                                        ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ],
+                            child: Image.asset(
+                              'assets/images/Mother-and-Baby-Embrace-Logo.png',
+                              width: 48,
+                              height: 48,
+                              fit: BoxFit.contain,
+                              semanticLabel: '${strings.appName} logo',
                             ),
                           ),
 

@@ -5,10 +5,12 @@ import '../../core/database/digimama_database.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/notifications/antenatal_reminder_planner.dart';
 import '../../core/notifications/local_reminder_service.dart';
+import '../../core/offline/hybrid_connectivity.dart';
 import '../../core/offline/sync_service.dart';
 import '../../core/security/secure_vault_service.dart';
 import '../../core/voice/voice_engine.dart';
 import '../../features/asha/asha_engine.dart';
+import '../../features/asha/online_asha_client.dart';
 import '../models/maternal_models.dart';
 
 const _uuid = Uuid();
@@ -25,8 +27,25 @@ final reminderServiceProvider = Provider<LocalReminderService>((ref) {
   return LocalReminderService.instance;
 });
 
+final connectivityMonitorProvider = Provider<HybridConnectivityMonitor>((
+  ref,
+) {
+  return HybridConnectivityMonitor();
+});
+
+final isOnlineProvider = StreamProvider<bool>((ref) {
+  return ref.watch(connectivityMonitorProvider).watchIsOnline();
+});
+
+final onlineAshaClientProvider = Provider<OnlineAshaClient>((ref) {
+  return OnlineAshaClient();
+});
+
 final syncServiceProvider = Provider<OfflineSyncService>((ref) {
-  return OfflineSyncService(database: ref.watch(databaseProvider));
+  final service = OfflineSyncService(database: ref.watch(databaseProvider))
+    ..startAutoSync();
+  ref.onDispose(service.dispose);
+  return service;
 });
 
 final voiceEngineProvider = Provider<VoiceEngineAdapter>((ref) {
@@ -329,7 +348,7 @@ class AshaChatNotifier extends StateNotifier<List<AshaMessageRecord>> {
     final language = _ref.read(appLanguageProvider);
     final metrics = _ref.read(pregnancyMetricsProvider);
 
-    final reply = presetReply != null
+    final offlineReply = presetReply != null
         ? AshaReply(text: presetReply, suggestCare: presetSuggestCare)
         : AshaCompanionEngine.respond(
             input: cleaned,
@@ -337,6 +356,30 @@ class AshaChatNotifier extends StateNotifier<List<AshaMessageRecord>> {
             language: language,
             pregnancyWeek: metrics.completedWeeks,
           );
+
+    // Hybrid AI: urgent warning signs are always handled immediately offline;
+    // non-urgent free-form questions upgrade to the online AI when connected
+    // and configured, seamlessly falling back to the offline engine otherwise.
+    AshaReply reply = offlineReply;
+    if (presetReply == null && !offlineReply.isUrgent) {
+      final onlineClient = _ref.read(onlineAshaClientProvider);
+      if (onlineClient.isConfigured) {
+        final isOnline =
+            _ref.read(isOnlineProvider).valueOrNull ??
+            await _ref.read(connectivityMonitorProvider).checkIsOnline();
+        if (isOnline) {
+          final cloudReply = await onlineClient.respond(
+            input: cleaned,
+            profile: profile,
+            language: language,
+            pregnancyWeek: metrics.completedWeeks,
+          );
+          if (cloudReply != null) {
+            reply = cloudReply;
+          }
+        }
+      }
+    }
 
     final ashaMsg = AshaMessageRecord(
       id: '${now.millisecondsSinceEpoch}-a',

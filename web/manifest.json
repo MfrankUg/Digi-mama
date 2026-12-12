@@ -1,11 +1,11 @@
 {
-    "name": "digimama_app",
-    "short_name": "digimama_app",
+    "name": "DigiMama — Maternal Health & Asha Companion",
+    "short_name": "DigiMama",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F3F4F6",
+    "theme_color": "#087E8B",
+    "description": "Hybrid offline-first & online maternal health, pregnancy care, baby growth, and Asha companion platform.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -87,7 +87,7 @@ class _BabyGrowthScreenState extends ConsumerState<BabyGrowthScreen> {
               _ashaController.celebrate();
               if (ctx.mounted) Navigator.of(ctx).pop();
             },
-            child: const Text('Save +30 ★'),
+            child: const Text('Save +30 pts'),
           ),
         ],
       ),
@@ -292,7 +292,7 @@ class _BabyGrowthScreenState extends ConsumerState<BabyGrowthScreen> {
                                 padding:
                                     const EdgeInsets.symmetric(horizontal: 14),
                               ),
-                              child: const Text('+1 ★'),
+                              child: const Text('+1'),
                             ),
                           ],
                         ),

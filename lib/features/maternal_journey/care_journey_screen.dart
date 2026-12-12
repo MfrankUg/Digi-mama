@@ -123,7 +123,7 @@ class _CareJourneyScreenState extends ConsumerState<CareJourneyScreen> {
                     }
                     if (ctx.mounted) Navigator.of(ctx).pop();
                   },
-                  child: Text(isDone ? 'Done ★' : 'Complete +50 ★'),
+                  child: Text(isDone ? 'Done' : 'Complete +50 pts'),
                 ),
               ),
             ],

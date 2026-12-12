@@ -477,9 +477,26 @@ class _ProfileSupportScreenState extends ConsumerState<ProfileSupportScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          'PRIVACY & OFFLINE STORAGE',
-                          style: DigiMamaTypography.overline(),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'HYBRID SYNC & PRIVACY',
+                              style: DigiMamaTypography.overline(),
+                            ),
+                            _HybridStatusChip(
+                              isOnline:
+                                  ref.watch(isOnlineProvider).valueOrNull ??
+                                  false,
+                              cloudReady:
+                                  ref
+                                      .watch(syncServiceProvider)
+                                      .isCloudConfigured ||
+                                  ref
+                                      .watch(onlineAshaClientProvider)
+                                      .isConfigured,
+                            ),
+                          ],
                         ),
                         if (_syncStatusMessage != null) ...[
                           const SizedBox(height: 8),
@@ -690,7 +707,7 @@ class _RemindersCard extends ConsumerWidget {
               Switch(
                 value: enabled,
                 onChanged: (v) => _setEnabled(ref, v),
-                activeThumbColor: Colors.white,
+                activeColor: Colors.white,
                 activeTrackColor: DigiMamaColors.primaryTeal,
               ),
             ],
@@ -721,6 +738,51 @@ class _RemindersCard extends ConsumerWidget {
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _HybridStatusChip extends StatelessWidget {
+  const _HybridStatusChip({required this.isOnline, required this.cloudReady});
+
+  final bool isOnline;
+  final bool cloudReady;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = !isOnline
+        ? 'Offline'
+        : cloudReady
+        ? 'Online · Hybrid'
+        : 'Online · Local';
+    final dotColor = isOnline
+        ? DigiMamaColors.onlineGreen
+        : DigiMamaColors.textSecondary;
+    final bgColor = isOnline ? DigiMamaColors.lightMint : DigiMamaColors.canvas;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: DigiMamaTypography.caption(
+              color: DigiMamaColors.textHeading,
+            ).copyWith(fontWeight: FontWeight.w600, fontSize: 11),
+          ),
         ],
       ),
     );

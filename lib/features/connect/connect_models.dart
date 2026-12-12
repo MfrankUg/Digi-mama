@@ -4,12 +4,14 @@ class CommunityReply {
     required this.authorName,
     required this.text,
     required this.timeAgo,
+    this.avatarAsset,
   });
 
   final String id;
   final String authorName;
   final String text;
   final String timeAgo;
+  final String? avatarAsset;
 }
 
 class CommunityPost {
@@ -20,6 +22,7 @@ class CommunityPost {
     required this.topic,
     required this.content,
     required this.timeAgo,
+    this.avatarAsset,
     this.likesCount = 0,
     this.isLiked = false,
     this.isAnonymous = false,
@@ -32,6 +35,7 @@ class CommunityPost {
   final String topic;
   final String content;
   final String timeAgo;
+  final String? avatarAsset;
   final int likesCount;
   final bool isLiked;
   final bool isAnonymous;
@@ -49,6 +53,7 @@ class CommunityPost {
       topic: topic,
       content: content,
       timeAgo: timeAgo,
+      avatarAsset: avatarAsset,
       likesCount: likesCount ?? this.likesCount,
       isLiked: isLiked ?? this.isLiked,
       isAnonymous: isAnonymous,

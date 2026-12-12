@@ -19,7 +19,9 @@ enum AshaMood {
   reassuring('assets/asha_poses/asha_reassuring.png'),
   sadConcerned('assets/asha_poses/asha_sad_concerned.png'),
   welcome('assets/asha_poses/asha_welcome.png'),
-  goodbye('assets/asha_poses/asha_goodbye.png');
+  goodbye('assets/asha_poses/asha_goodbye.png'),
+  surprised('assets/asha_poses/asha_surprised.png'),
+  blowingKiss('assets/asha_poses/asha_blowing_kiss.png');
 
   const AshaMood(this.assetPath);
   final String assetPath;
@@ -147,6 +149,14 @@ class AshaController extends ChangeNotifier {
 
   void sayGoodbye({Duration duration = const Duration(milliseconds: 2000)}) {
     _setTransient(AshaMood.goodbye, duration);
+  }
+
+  void blowKiss({Duration duration = const Duration(milliseconds: 2200)}) {
+    _setTransient(AshaMood.blowingKiss, duration);
+  }
+
+  void showSurprise({Duration duration = const Duration(milliseconds: 1800)}) {
+    _setTransient(AshaMood.surprised, duration);
   }
 
   void resetToIdle() {

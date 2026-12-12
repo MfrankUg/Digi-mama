@@ -1,5 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 import 'package:uuid/uuid.dart';
 import '../../shared/models/maternal_models.dart';
 import '../database/digimama_database.dart';
@@ -22,6 +25,71 @@ class UnconfiguredSyncBackend implements SyncBackendClient {
   Future<bool> pushMutation(OfflineSyncItem item) async => false;
 }
 
+/// Real HTTPS backend client for hybrid online sync.
+///
+/// Configure at build/run time:
+///   flutter run \
+///     --dart-define=DIGIMAMA_API_BASE_URL=https://api.digimama.org \
+///     --dart-define=DIGIMAMA_API_TOKEN=your_token
+class HttpSyncBackendClient implements SyncBackendClient {
+  HttpSyncBackendClient({
+    required String baseUrl,
+    String apiToken = '',
+    http.Client? client,
+    this.timeout = const Duration(seconds: 12),
+  }) : _baseUrl = baseUrl.trim().replaceAll(RegExp(r'/+$'), ''),
+       _apiToken = apiToken.trim(),
+       _client = client ?? http.Client();
+
+  factory HttpSyncBackendClient.fromEnvironment({http.Client? client}) {
+    return HttpSyncBackendClient(
+      baseUrl: const String.fromEnvironment('DIGIMAMA_API_BASE_URL'),
+      apiToken: const String.fromEnvironment('DIGIMAMA_API_TOKEN'),
+      client: client,
+    );
+  }
+
+  final String _baseUrl;
+  final String _apiToken;
+  final http.Client _client;
+  final Duration timeout;
+
+  @override
+  bool get isConfigured => _baseUrl.isNotEmpty;
+
+  @override
+  Future<bool> pushMutation(OfflineSyncItem item) async {
+    if (!isConfigured) return false;
+    final uri = Uri.tryParse('$_baseUrl/v1/sync/mutations');
+    if (uri == null || !uri.hasScheme) return false;
+
+    try {
+      final res = await _client
+          .post(
+            uri,
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+              if (_apiToken.isNotEmpty) 'Authorization': 'Bearer $_apiToken',
+            },
+            body: jsonEncode({
+              'id': item.id,
+              'entity_type': item.entityType,
+              'entity_id': item.entityId,
+              'action': item.action,
+              'payload': jsonDecode(item.payloadJson),
+              'created_at': item.createdAt.toIso8601String(),
+            }),
+          )
+          .timeout(timeout);
+      return res.statusCode >= 200 && res.statusCode < 300;
+    } catch (e) {
+      debugPrint('HttpSyncBackendClient push failed: $e');
+      return false;
+    }
+  }
+}
+
 class SyncRunResult {
   const SyncRunResult({
     required this.attempted,
@@ -40,11 +108,41 @@ class OfflineSyncService {
   OfflineSyncService({
     required this.database,
     SyncBackendClient? backendClient,
-  }) : _backend = backendClient ?? const UnconfiguredSyncBackend();
+  }) : _backend =
+           backendClient ??
+           (() {
+             final env = HttpSyncBackendClient.fromEnvironment();
+             return env.isConfigured ? env : const UnconfiguredSyncBackend();
+           })();
 
   final DigiMamaDatabase database;
   final SyncBackendClient _backend;
   static const _uuid = Uuid();
+  StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
+  bool _syncInFlight = false;
+
+  bool get isCloudConfigured => _backend.isConfigured;
+
+  /// Listens for network reconnection and automatically pushes queued items
+  /// whenever a cloud backend is configured.
+  void startAutoSync() {
+    if (_connectivitySub != null || !_backend.isConfigured) return;
+    try {
+      _connectivitySub = Connectivity().onConnectivityChanged.listen((results) {
+        final online = results.any((r) => r != ConnectivityResult.none);
+        if (online && !_syncInFlight) {
+          unawaited(attemptSync());
+        }
+      });
+    } catch (_) {
+      // Ignore in widget tests / unsupported environments.
+    }
+  }
+
+  void dispose() {
+    _connectivitySub?.cancel();
+    _connectivitySub = null;
+  }
 
   Future<void> enqueueMutation({
     required String entityType,
@@ -105,17 +203,35 @@ class OfflineSyncService {
       );
     }
 
+    if (_syncInFlight) {
+      return const SyncRunResult(
+        attempted: 0,
+        synced: 0,
+        failed: 0,
+        message: 'Sync is already in progress.',
+      );
+    }
+
+    _syncInFlight = true;
     var synced = 0;
     var failed = 0;
-    for (final item in pending) {
-      final ok = await _backend.pushMutation(item);
-      if (ok) {
-        await database.updateSyncStatus(item.id, 'synced', item.retryCount);
-        synced++;
-      } else {
-        await database.updateSyncStatus(item.id, 'failed', item.retryCount + 1);
-        failed++;
+    try {
+      for (final item in pending) {
+        final ok = await _backend.pushMutation(item);
+        if (ok) {
+          await database.updateSyncStatus(item.id, 'synced', item.retryCount);
+          synced++;
+        } else {
+          await database.updateSyncStatus(
+            item.id,
+            'failed',
+            item.retryCount + 1,
+          );
+          failed++;
+        }
       }
+    } finally {
+      _syncInFlight = false;
     }
 
     return SyncRunResult(
