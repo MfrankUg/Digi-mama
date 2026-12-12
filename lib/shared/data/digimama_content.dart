@@ -23,25 +23,14 @@ abstract final class DigiMamaContent {
       summary: tr('Add calcium-rich foods today'),
       imageAsset: 'assets/images/insight-nutrition.png',
       tintStartHex: 0xFFEDF9F4,
-      category: 'Daily Nutrition',
+      category: 'Nutrition',
       fullGuidance:
-          tr('Calcium and iron support strong bone growth for your baby and steady energy for you. Pair dark leafy greens like nakati or dodo with beans, groundnuts, mukene, milk, or fresh citrus.'),
+          '${tr('Calcium and iron support strong bone growth for your baby and steady energy for you. Pair dark leafy greens like nakati or dodo with beans, groundnuts, mukene, milk, or fresh citrus.')}\n\n${tr('How you may feel')}\n${tr('Mild lower-back ache and tiredness are common as your baby grows. Rest on your left side with a pillow between your knees and avoid heavy lifting.')}',
       localTip:
-          tr('Drink clean boiled or treated water throughout the day and keep your prenatal iron-folate tablets beside your evening meal.'),
-    ),
-    InsightArticle(
-      id: 'symptom',
-      title: tr('Symptom Alert'),
-      summary: tr('Mild fatigue, back pain'),
-      imageAsset: 'assets/images/insight-symptom.png',
-      tintStartHex: 0xFFEEF6FD,
-      category: 'Symptom Awareness',
-      fullGuidance:
-          tr('Mild lower-back ache and tiredness are common as your baby grows. Rest on your left side with a pillow between your knees and avoid heavy lifting.'),
-      localTip:
-          tr('General educational guidance is never a medical diagnosis. Share ongoing discomfort with your midwife.'),
-      urgentNote:
-          tr('Seek urgent medical care right away for heavy bleeding, severe headache, blurred vision, high fever, fits, or reduced baby movement.'),
+          '${tr('Drink clean boiled or treated water throughout the day and keep your prenatal iron-folate tablets beside your evening meal.')} ${tr('General educational guidance is never a medical diagnosis. Share ongoing discomfort with your midwife.')}',
+      urgentNote: tr(
+        'Seek urgent medical care right away for heavy bleeding, severe headache, blurred vision, high fever, fits, or reduced baby movement.',
+      ),
     ),
   ];
 

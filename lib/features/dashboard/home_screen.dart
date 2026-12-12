@@ -13,7 +13,8 @@ import '../../shared/data/digimama_content.dart';
 import '../../shared/data/pregnancy_week_guide.dart';
 import '../../core/notifications/antenatal_reminder_planner.dart';
 import '../asha/asha_controller.dart';
-import '../insights/insights_screen.dart';
+import '../baby_growth/baby_growth_learn_screen.dart';
+import '../nutrition/nutrition_learn_screen.dart';
 import 'pregnancy_week_screen.dart';
 import '../../core/localization/tr.dart';
 
@@ -330,9 +331,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     var articles = isSet
         ? insightArticlesForJourney(journey)
         : DigiMamaContent.insightArticles;
-    if (stage == MaternalStage.postpartum && hasBaby) {
-      // Mother's recovery first, then food, then baby.
-      articles = [articles[2], articles[1], articles[0]];
+    if (stage == MaternalStage.postpartum && hasBaby && articles.length >= 2) {
+      // Mother's nutrition & recovery first, then baby.
+      articles = [articles[1], articles[0]];
     }
 
     return Scaffold(
@@ -703,13 +704,9 @@ class _PregnancyWeekBar extends StatelessWidget {
             Container(
               width: 50,
               height: 50,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.16),
+              decoration: const BoxDecoration(
+                color: DigiMamaColors.charcoal,
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.55),
-                  width: 1.2,
-                ),
               ),
               alignment: Alignment.center,
               child: Icon(
@@ -753,7 +750,7 @@ class _PregnancyWeekBar extends StatelessWidget {
                       vertical: 9,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.22),
+                      color: DigiMamaColors.charcoal,
                       borderRadius: BorderRadius.circular(DigiMamaRadii.pill),
                     ),
                     child: Text(
@@ -783,35 +780,88 @@ class _PregnancyWeekBar extends StatelessWidget {
   }
 }
 
-/// Swipeable insight cards at the bottom of the home screen.
+/// Balanced 2-up insight cards (Development & Nutrition) at the bottom of Home.
+/// Uses responsive width so both cards fit cleanly edge-to-edge on every screen
+/// without clipping, while remaining horizontally scrollable if 3+ articles exist.
 class _HomeInsightsRow extends StatelessWidget {
   const _HomeInsightsRow({required this.articles, required this.onOpenAsha});
 
   final List<InsightArticle> articles;
   final VoidCallback onOpenAsha;
 
+  void _openLearnStudio(BuildContext context, InsightArticle article) {
+    final isNutrition =
+        article.category.toLowerCase().contains('nutrition') ||
+        article.id.contains('nutrition') ||
+        article.id.contains('food');
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => isNutrition
+            ? NutritionLearnScreen(onOpenAsha: onOpenAsha)
+            : BabyGrowthLearnScreen(onOpenAsha: onOpenAsha),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      // Grows with the phone's text size so cards never overflow.
-      height: 112 + 104 * MediaQuery.textScalerOf(context).scale(1),
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        itemCount: articles.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 12),
-        itemBuilder: (context, i) {
-          final article = articles[i];
-          return _InsightArticleCard(
-            article: article,
-            onTap: () => showInsightArticleSheet(
-              context: context,
-              article: article,
-              onOpenAsha: onOpenAsha,
+    if (articles.isEmpty) return const SizedBox.shrink();
+    final textScale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.35);
+    final cardHeight = 100 + 96 * textScale;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const horizontalPadding = 20.0;
+        const gap = 12.0;
+        final availableWidth =
+            (constraints.maxWidth - horizontalPadding * 2 - gap).clamp(
+              220.0,
+              double.infinity,
+            );
+        final cardWidth = availableWidth / 2;
+
+        if (articles.length <= 2) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
+            child: SizedBox(
+              height: cardHeight,
+              child: Row(
+                children: [
+                  for (var i = 0; i < articles.length; i++) ...[
+                    if (i > 0) const SizedBox(width: gap),
+                    Expanded(
+                      child: _InsightArticleCard(
+                        article: articles[i],
+                        onTap: () => _openLearnStudio(context, articles[i]),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
           );
-        },
-      ),
+        }
+
+        return SizedBox(
+          height: cardHeight,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
+            itemCount: articles.length,
+            separatorBuilder: (_, _) => const SizedBox(width: gap),
+            itemBuilder: (context, i) {
+              final article = articles[i];
+              return SizedBox(
+                width: cardWidth,
+                child: _InsightArticleCard(
+                  article: article,
+                  onTap: () => _openLearnStudio(context, article),
+                ),
+              );
+            },
+          ),
+        );
+      },
     );
   }
 }
@@ -828,61 +878,109 @@ class _InsightArticleCard extends StatelessWidget {
       button: true,
       label: '${article.title}: ${article.summary}',
       excludeSemantics: true,
-      child: InkWell(
-        onTap: onTap,
+      child: Material(
+        color: Colors.transparent,
         borderRadius: BorderRadius.circular(DigiMamaRadii.bentoCard),
-        child: Container(
-          width: 196,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(DigiMamaRadii.bentoCard),
-            boxShadow: DigiMamaShadows.softCard,
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Image.asset(
-                article.imageAsset,
-                height: 104,
-                width: double.infinity,
-                fit: BoxFit.cover,
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+        clipBehavior: Clip.antiAlias,
+        elevation: 0,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(DigiMamaRadii.bentoCard),
+              boxShadow: DigiMamaShadows.softCard,
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                // Full-bleed background photo visible across the entire card
+                Image.asset(article.imageAsset, fit: BoxFit.cover),
+
+                // Soft transparent-to-dark bottom scrim so text stays crisp over the image
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0x00000000),
+                        Color(0x26000000),
+                        Color(0xB3000000),
+                      ],
+                      stops: [0.0, 0.45, 1.0],
+                    ),
+                  ),
+                ),
+
+                // Top-left category pill
+                Positioned(
+                  top: 10,
+                  left: 10,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3.5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.88),
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                    child: Text(
+                      article.category.toUpperCase(),
+                      style: DigiMamaTypography.overline(
+                        color: DigiMamaColors.primaryTeal,
+                      ).copyWith(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.6,
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Transparent bottom text overlay floating directly over the image
+                Positioned(
+                  left: 12,
+                  right: 12,
+                  bottom: 12,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        article.category.toUpperCase(),
-                        style: DigiMamaTypography.overline().copyWith(
-                          fontSize: 10,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
                         article.title,
-                        style: DigiMamaTypography.bentoTitle().copyWith(
-                          fontSize: 14.5,
+                        style: DigiMamaTypography.bentoTitle(
+                          color: Colors.white,
+                        ).copyWith(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          height: 1.18,
+                          shadows: const [
+                            Shadow(
+                              color: Color(0x66000000),
+                              blurRadius: 8,
+                              offset: Offset(0, 1),
+                            ),
+                          ],
                         ),
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 3),
                       Text(
                         article.summary,
                         style: DigiMamaTypography.caption(
-                          color: DigiMamaColors.textMuted,
-                        ).copyWith(fontSize: 12),
+                          color: Colors.white.withValues(alpha: 0.92),
+                        ).copyWith(fontSize: 11.5, height: 1.25),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

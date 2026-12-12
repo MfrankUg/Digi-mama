@@ -245,10 +245,7 @@ List<InsightArticle> insightArticlesForWeek(int week) {
     InsightArticle(
       id: 'growth-${g.week}',
       title: tr('Baby Growth'),
-      summary: tr('Week {week} · {size}', {
-        'week': g.week,
-        'size': g.babyUpdate.split(' · ').first,
-      }),
+      summary: 'Week ${g.week} · ${(40 - g.week).clamp(0, 40)} wks left',
       imageAsset: 'assets/images/insight-growth.png',
       tintStartHex: 0xFFFDF3F2,
       category: 'Development',
@@ -266,20 +263,10 @@ List<InsightArticle> insightArticlesForWeek(int week) {
       imageAsset: 'assets/images/insight-nutrition.png',
       tintStartHex: 0xFFEDF9F4,
       category: 'Nutrition',
-      fullGuidance: g.foods.join('\n'),
-      localTip: pregnancyFoodsToAvoid,
-    ),
-    InsightArticle(
-      id: 'body-${g.week}',
-      title: tr('Your Body'),
-      summary: g.bodySummary,
-      imageAsset: 'assets/images/insight-symptom.png',
-      tintStartHex: 0xFFEEF6FD,
-      category: 'How you may feel',
-      fullGuidance: g.bodyNote,
-      localTip: tr(
-        'This is general guidance, not a diagnosis. Share any worries with your midwife.',
-      ),
+      fullGuidance:
+          '${g.foods.join('\n')}\n\n${tr('How you may feel')}\n${g.bodyNote}',
+      localTip:
+          '$pregnancyFoodsToAvoid ${tr('This is general guidance, not a diagnosis. Share any worries with your midwife.')}',
       urgentNote: tr(
         'Go to a health facility right away for heavy bleeding, severe headache, blurred vision, high fever, fits, or your baby moving less.',
       ),
@@ -616,22 +603,10 @@ List<InsightArticle> insightArticlesForJourney(JourneyStatus status) {
       imageAsset: 'assets/images/insight-nutrition.png',
       tintStartHex: 0xFFEDF9F4,
       category: 'Nutrition',
-      fullGuidance: g.foods.join('\n'),
-      localTip: tr(
-        'Breast milk is your baby\'s best food. Keep breastfeeding.',
-      ),
-    ),
-    InsightArticle(
-      id: 'pp-body-${g.week}',
-      title: tr('Your Body'),
-      summary: g.bodySummary,
-      imageAsset: 'assets/images/insight-symptom.png',
-      tintStartHex: 0xFFEEF6FD,
-      category: 'How you may feel',
-      fullGuidance: g.bodyNote,
-      localTip: tr(
-        'This is general guidance, not a diagnosis. Share any worries with your health worker.',
-      ),
+      fullGuidance:
+          '${g.foods.join('\n')}\n\n${tr('How you may feel')}\n${g.bodyNote}',
+      localTip:
+          '${tr('Breast milk is your baby\'s best food. Keep breastfeeding.')} ${tr('This is general guidance, not a diagnosis. Share any worries with your health worker.')}',
       urgentNote: PostpartumWeekGuides.dangerSigns,
     ),
   ];

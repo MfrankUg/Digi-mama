@@ -534,37 +534,15 @@ class AppStrings {
       };
 
   String babySizeLabel(int week) {
-    if (language == AppLanguage.lg) {
-      if (week <= 8) return 'Enkula y\'ekijanjaalo';
-      if (week <= 12) return 'Enkula y\'enniimu';
-      if (week <= 16) return 'Enkula ya ovakedo';
-      if (week <= 20) return 'Enkula y\'ekivuuvu';
-      if (week <= 24) return 'Enkula y\'ekisooli';
-      if (week <= 28) return 'Enkula y\'ebiringanya';
-      if (week <= 32) return 'Enkula y\'ensujju';
-      if (week <= 36) return 'Enkula y\'eppaapaali';
-      return 'Enkula y\'owuuta';
-    }
-    if (language == AppLanguage.sw) {
-      if (week <= 8) return 'Ukubwa wa haragwe';
-      if (week <= 12) return 'Ukubwa wa ndimu';
-      if (week <= 16) return 'Ukubwa wa parachichi';
-      if (week <= 20) return 'Ukubwa wa ndizi';
-      if (week <= 24) return 'Ukubwa wa hindi';
-      if (week <= 28) return 'Ukubwa wa bilinganya';
-      if (week <= 32) return 'Ukubwa wa boga';
-      if (week <= 36) return 'Ukubwa wa papai';
-      return 'Ukubwa wa tikiti maji';
-    }
-    if (week <= 8) return 'Size of a bean';
-    if (week <= 12) return 'Size of a lime';
-    if (week <= 16) return 'Size of an avocado';
-    if (week <= 20) return 'Size of a sweet banana';
-    if (week <= 24) return 'Size of an ear of maize';
-    if (week <= 28) return 'Size of an eggplant';
-    if (week <= 32) return 'Size of a squash';
-    if (week <= 36) return 'Size of a papaya';
-    return 'Size of a watermelon';
+    if (week <= 8) return '~1.6 cm · ~1 g';
+    if (week <= 12) return '~5.4 cm · ~14 g';
+    if (week <= 16) return '~11.6 cm · ~100 g';
+    if (week <= 20) return '~16.4 cm · ~300 g';
+    if (week <= 24) return '~30 cm · ~600 g';
+    if (week <= 28) return '~37.6 cm · ~1.0 kg';
+    if (week <= 32) return '~42.4 cm · ~1.7 kg';
+    if (week <= 36) return '~47.4 cm · ~2.6 kg';
+    return '~50+ cm · ~3.2 kg';
   }
 
   String get crushingItLine1 => switch (language) {

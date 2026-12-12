@@ -255,17 +255,19 @@ class DigiMamaFloatingBottomNav extends StatelessWidget {
             gradient: const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              // Deep teal family so the bar blends with the mint theme.
-              colors: [Color(0xFF0C7480), Color(0xFF0A5560)],
+              colors: [
+                Color(0xF5191C1F),
+                Color(0xFA101214),
+              ],
             ),
             borderRadius: BorderRadius.circular(32),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.14),
+              color: Colors.white.withValues(alpha: 0.08),
               width: 1,
             ),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x400A5560),
+                color: Color(0x36000000),
                 blurRadius: 24,
                 offset: Offset(0, 10),
               ),
@@ -291,7 +293,7 @@ class DigiMamaFloatingBottomNav extends StatelessWidget {
                       color: Colors.transparent,
                       child: InkWell(
                         onTap: () => onSelect(tab),
-                        splashColor: Colors.white24,
+                        splashColor: Colors.white12,
                         highlightColor: Colors.transparent,
                         borderRadius: BorderRadius.circular(24),
                         child: Padding(
@@ -299,47 +301,34 @@ class DigiMamaFloatingBottomNav extends StatelessWidget {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              AnimatedContainer(
-                                duration:
-                                    MediaQuery.of(context).disableAnimations
+                              AnimatedScale(
+                                scale: isActive ? 1.08 : 1.0,
+                                duration: MediaQuery.of(context).disableAnimations
                                     ? Duration.zero
-                                    : const Duration(milliseconds: 180),
+                                    : const Duration(milliseconds: 160),
                                 curve: Curves.easeOut,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: isActive
-                                      ? DigiMamaColors.mintTop.withValues(
-                                          alpha: 0.32,
-                                        )
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(99),
-                                ),
                                 child: Icon(
                                   isActive ? filledIcon : outlinedIcon,
-                                  size: 23,
+                                  size: 24,
                                   color: isActive
                                       ? Colors.white
-                                      : const Color(0xFFC4E8E1),
+                                      : const Color(0xFFA7A7A7),
                                 ),
                               ),
                               const SizedBox(height: 3),
                               Text(
                                 label,
-                                style:
-                                    DigiMamaTypography.caption(
-                                      color: isActive
-                                          ? Colors.white
-                                          : const Color(0xFFC4E8E1),
-                                    ).copyWith(
-                                      fontSize: 10.5,
-                                      letterSpacing: 0.1,
-                                      fontWeight: isActive
-                                          ? FontWeight.w600
-                                          : FontWeight.w500,
-                                    ),
+                                style: DigiMamaTypography.caption(
+                                  color: isActive
+                                      ? Colors.white
+                                      : const Color(0xFFA7A7A7),
+                                ).copyWith(
+                                  fontSize: 10.5,
+                                  letterSpacing: 0.1,
+                                  fontWeight: isActive
+                                      ? FontWeight.w600
+                                      : FontWeight.w500,
+                                ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
