@@ -153,7 +153,9 @@ class DigiMamaFrostedStatCard extends StatelessWidget {
                   width: 134,
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(DigiMamaRadii.frostedCard),
+                    borderRadius: BorderRadius.circular(
+                      DigiMamaRadii.frostedCard,
+                    ),
                     border: Border.all(
                       color: Colors.white.withValues(alpha: 0.92),
                       width: 1.2,
@@ -237,7 +239,11 @@ class DigiMamaFloatingBottomNav extends StatelessWidget {
         Icons.local_hospital_rounded,
       ),
       (DigiMamaNavTab.journey, Icons.map_outlined, Icons.map_rounded),
-      (DigiMamaNavTab.profile, Icons.person_outline_rounded, Icons.person_rounded),
+      (
+        DigiMamaNavTab.profile,
+        Icons.person_outline_rounded,
+        Icons.person_rounded,
+      ),
     ];
 
     return SafeArea(
@@ -249,19 +255,17 @@ class DigiMamaFloatingBottomNav extends StatelessWidget {
             gradient: const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [
-                Color(0xF5191C1F),
-                Color(0xFA101214),
-              ],
+              // Deep teal family so the bar blends with the mint theme.
+              colors: [Color(0xFF0C7480), Color(0xFF0A5560)],
             ),
             borderRadius: BorderRadius.circular(32),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: Colors.white.withValues(alpha: 0.14),
               width: 1,
             ),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x36000000),
+                color: Color(0x400A5560),
                 blurRadius: 24,
                 offset: Offset(0, 10),
               ),
@@ -287,7 +291,7 @@ class DigiMamaFloatingBottomNav extends StatelessWidget {
                       color: Colors.transparent,
                       child: InkWell(
                         onTap: () => onSelect(tab),
-                        splashColor: Colors.white12,
+                        splashColor: Colors.white24,
                         highlightColor: Colors.transparent,
                         borderRadius: BorderRadius.circular(24),
                         child: Padding(
@@ -295,34 +299,47 @@ class DigiMamaFloatingBottomNav extends StatelessWidget {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              AnimatedScale(
-                                scale: isActive ? 1.08 : 1.0,
-                                duration: MediaQuery.of(context).disableAnimations
+                              AnimatedContainer(
+                                duration:
+                                    MediaQuery.of(context).disableAnimations
                                     ? Duration.zero
-                                    : const Duration(milliseconds: 160),
+                                    : const Duration(milliseconds: 180),
                                 curve: Curves.easeOut,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: isActive
+                                      ? DigiMamaColors.mintTop.withValues(
+                                          alpha: 0.32,
+                                        )
+                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
                                 child: Icon(
                                   isActive ? filledIcon : outlinedIcon,
-                                  size: 24,
+                                  size: 23,
                                   color: isActive
                                       ? Colors.white
-                                      : const Color(0xFFA7A7A7),
+                                      : const Color(0xFFC4E8E1),
                                 ),
                               ),
                               const SizedBox(height: 3),
                               Text(
                                 label,
-                                style: DigiMamaTypography.caption(
-                                  color: isActive
-                                      ? Colors.white
-                                      : const Color(0xFFA7A7A7),
-                                ).copyWith(
-                                  fontSize: 10.5,
-                                  letterSpacing: 0.1,
-                                  fontWeight: isActive
-                                      ? FontWeight.w600
-                                      : FontWeight.w500,
-                                ),
+                                style:
+                                    DigiMamaTypography.caption(
+                                      color: isActive
+                                          ? Colors.white
+                                          : const Color(0xFFC4E8E1),
+                                    ).copyWith(
+                                      fontSize: 10.5,
+                                      letterSpacing: 0.1,
+                                      fontWeight: isActive
+                                          ? FontWeight.w600
+                                          : FontWeight.w500,
+                                    ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),

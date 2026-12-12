@@ -8,6 +8,7 @@ import '../../core/theme/digimama_typography.dart';
 import '../../shared/data/digimama_content.dart';
 import '../../shared/providers/app_providers.dart';
 import '../asha/asha_context_banner.dart';
+import '../../core/localization/tr.dart';
 
 class NutritionScreen extends ConsumerWidget {
   const NutritionScreen({
@@ -20,7 +21,7 @@ class NutritionScreen extends ConsumerWidget {
   final VoidCallback onOpenAsha;
 
   void _openLogMealSheet(BuildContext context, WidgetRef ref) {
-    var mealType = 'Lunch';
+    var mealType = tr('Lunch');
     final foodCtrl = TextEditingController();
     var ironTaken = true;
 
@@ -30,13 +31,13 @@ class NutritionScreen extends ConsumerWidget {
         builder: (ctx, setModalState) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('LOG MEAL', style: DigiMamaTypography.overline()),
+            Text(tr('LOG MEAL'), style: DigiMamaTypography.overline()),
             const SizedBox(height: 4),
-            Text('What nourished you today?', style: DigiMamaTypography.cardTitle()),
+            Text(tr('What nourished you today?'), style: DigiMamaTypography.cardTitle()),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
-              children: ['Breakfast', 'Lunch', 'Dinner', 'Snack'].map((m) {
+              children: [tr('Breakfast'), tr('Lunch'), tr('Dinner'), tr('Snack')].map((m) {
                 final active = mealType == m;
                 return ChoiceChip(
                   label: Text(m),
@@ -54,8 +55,8 @@ class NutritionScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             TextField(
               controller: foodCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Foods eaten (e.g., Dodo, beans, matooke & orange)',
+              decoration: InputDecoration(
+                labelText: tr('Foods eaten (e.g., Dodo, beans, matooke & orange)'),
               ),
             ),
             const SizedBox(height: 8),
@@ -65,7 +66,7 @@ class NutritionScreen extends ConsumerWidget {
               contentPadding: EdgeInsets.zero,
               activeColor: DigiMamaColors.primaryTeal,
               title: Text(
-                'Took prenatal iron-folate tablet',
+                tr('Took prenatal iron-folate tablet'),
                 style: DigiMamaTypography.body(),
               ),
             ),
@@ -80,7 +81,7 @@ class NutritionScreen extends ConsumerWidget {
                     );
                 if (ctx.mounted) Navigator.of(ctx).pop();
               },
-              child: const Text('Save Meal Offline'),
+              child: Text(tr('Save Meal Offline')),
             ),
           ],
         ),
@@ -106,16 +107,16 @@ class NutritionScreen extends ConsumerWidget {
                   DigiMamaCircleIconButton(
                     icon: const Icon(Icons.chevron_left_rounded, size: 22),
                     onTap: onBack,
-                    semanticLabel: 'Back',
+                    semanticLabel: tr('Back'),
                     size: 48,
                   ),
-                  Text('Nutrition & Hydration', style: DigiMamaTypography.subtitle()),
+                  Text(tr('Nutrition & Hydration'), style: DigiMamaTypography.subtitle()),
                   DigiMamaCircleIconButton(
                     icon: const Icon(Icons.add_rounded, size: 22),
                     backgroundColor: DigiMamaColors.charcoal,
                     foregroundColor: Colors.white,
                     onTap: () => _openLogMealSheet(context, ref),
-                    semanticLabel: 'Log meal',
+                    semanticLabel: tr('Log meal'),
                     size: 48,
                   ),
                 ],
@@ -140,7 +141,7 @@ class NutritionScreen extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'CLEAN WATER TODAY',
+                                tr('CLEAN WATER TODAY'),
                                 style: DigiMamaTypography.overline(
                                   color: DigiMamaColors.deepTeal,
                                 ),
@@ -152,7 +153,7 @@ class NutritionScreen extends ConsumerWidget {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Drink boiled or treated water regularly.',
+                                tr('Drink boiled or treated water regularly.'),
                                 style: DigiMamaTypography.caption(
                                   color: DigiMamaColors.deepTeal,
                                 ),
@@ -167,7 +168,7 @@ class NutritionScreen extends ConsumerWidget {
                               onTap: () => ref
                                   .read(hydrationCupsProvider.notifier)
                                   .removeCup(),
-                              semanticLabel: 'Decrease water cups',
+                              semanticLabel: tr('Decrease water cups'),
                               size: 46,
                             ),
                             const SizedBox(width: 8),
@@ -178,7 +179,7 @@ class NutritionScreen extends ConsumerWidget {
                               onTap: () => ref
                                   .read(hydrationCupsProvider.notifier)
                                   .addCup(),
-                              semanticLabel: 'Add water cup',
+                              semanticLabel: tr('Add water cup'),
                               size: 46,
                             ),
                           ],
@@ -195,7 +196,7 @@ class NutritionScreen extends ConsumerWidget {
                   const SizedBox(height: 16),
 
                   Text(
-                    'Local Ugandan Nourishing Ideas',
+                    tr('Local Ugandan Nourishing Ideas'),
                     style: DigiMamaTypography.cardTitle(),
                   ),
                   const SizedBox(height: 10),
@@ -232,7 +233,7 @@ class NutritionScreen extends ConsumerWidget {
                   ),
 
                   const SizedBox(height: 14),
-                  Text('Your Logged Meals', style: DigiMamaTypography.cardTitle()),
+                  Text(tr('Your Logged Meals'), style: DigiMamaTypography.cardTitle()),
                   const SizedBox(height: 10),
                   if (meals.isEmpty)
                     Container(
@@ -243,7 +244,7 @@ class NutritionScreen extends ConsumerWidget {
                             BorderRadius.circular(DigiMamaRadii.milestoneCard),
                       ),
                       child: Text(
-                        'No meals logged yet today. Tap + above to record a meal.',
+                        tr('No meals logged yet today. Tap + above to record a meal.'),
                         style: DigiMamaTypography.caption(),
                       ),
                     )
@@ -276,8 +277,8 @@ class NutritionScreen extends ConsumerWidget {
                               ),
                             ),
                             if (m.ironFolateTaken)
-                              const Chip(
-                                label: Text('Iron+Folate'),
+                              Chip(
+                                label: Text(tr('Iron+Folate')),
                                 backgroundColor: DigiMamaColors.lightMint,
                                 side: BorderSide.none,
                               ),

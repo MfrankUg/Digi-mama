@@ -10,6 +10,8 @@ import '../../shared/models/maternal_models.dart';
 import '../../shared/providers/app_providers.dart';
 import '../asha/asha_controller.dart';
 import '../asha/asha_mascot.dart';
+import '../../core/localization/app_localizations.dart';
+import '../../core/localization/tr.dart';
 
 /// Gamified, visual-first Baby Growth Tracker with large interactive Asha,
 /// metric tiles, progress bars, interactive daily check-in, and weight chart.
@@ -61,18 +63,18 @@ class _BabyGrowthScreenState extends ConsumerState<BabyGrowthScreen> {
       builder: (ctx) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Log Growth', style: DigiMamaTypography.cardTitle()),
+          Text(tr('Log Growth'), style: DigiMamaTypography.cardTitle()),
           const SizedBox(height: 14),
           TextField(
             controller: weightCtrl,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(hintText: 'Weight (kg), e.g. 4.8'),
+            decoration: InputDecoration(hintText: tr('Weight (kg), e.g. 4.8')),
           ),
           const SizedBox(height: 10),
           TextField(
             controller: heightCtrl,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(hintText: 'Length (cm), e.g. 56.0'),
+            decoration: InputDecoration(hintText: tr('Length (cm), e.g. 56.0')),
           ),
           const SizedBox(height: 16),
           ElevatedButton(
@@ -87,7 +89,7 @@ class _BabyGrowthScreenState extends ConsumerState<BabyGrowthScreen> {
               _ashaController.celebrate();
               if (ctx.mounted) Navigator.of(ctx).pop();
             },
-            child: const Text('Save +30 ★'),
+            child: Text(tr('Save +30 ★')),
           ),
         ],
       ),
@@ -118,16 +120,16 @@ class _BabyGrowthScreenState extends ConsumerState<BabyGrowthScreen> {
                   DigiMamaCircleIconButton(
                     icon: const Icon(Icons.chevron_left_rounded, size: 22),
                     onTap: widget.onBack,
-                    semanticLabel: 'Back',
+                    semanticLabel: tr('Back'),
                     size: 48,
                   ),
-                  Text('Baby Growth', style: DigiMamaTypography.subtitle()),
+                  Text(tr('Baby Growth'), style: DigiMamaTypography.subtitle()),
                   DigiMamaCircleIconButton(
                     icon: const Icon(Icons.add_rounded, size: 22),
                     backgroundColor: DigiMamaColors.charcoal,
                     foregroundColor: Colors.white,
                     onTap: _openAddRecordSheet,
-                    semanticLabel: 'Log measurement',
+                    semanticLabel: tr('Log measurement'),
                     size: 48,
                   ),
                 ],
@@ -191,7 +193,7 @@ class _BabyGrowthScreenState extends ConsumerState<BabyGrowthScreen> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                '${metrics.progressPercent}% · ${metrics.trimesterLabel} Trimester',
+                                '${metrics.progressPercent}% · ${AppStrings(currentAppLanguage).trimesterFullLabel(metrics.trimester)}',
                                 style: DigiMamaTypography.caption(
                                   color: DigiMamaColors.butterSubtext,
                                 ).copyWith(fontWeight: FontWeight.w600),
@@ -213,7 +215,7 @@ class _BabyGrowthScreenState extends ConsumerState<BabyGrowthScreen> {
                           value: latest != null
                               ? '${latest.weightKg.toStringAsFixed(1)} kg'
                               : '--',
-                          label: 'Weight',
+                          label: tr('Weight'),
                           color: DigiMamaColors.lightMint,
                         ),
                       ),
@@ -223,7 +225,7 @@ class _BabyGrowthScreenState extends ConsumerState<BabyGrowthScreen> {
                           value: latest != null
                               ? '${latest.heightCm.toStringAsFixed(0)} cm'
                               : '--',
-                          label: 'Length',
+                          label: tr('Length'),
                           color: DigiMamaColors.skyCard,
                         ),
                       ),
@@ -231,7 +233,7 @@ class _BabyGrowthScreenState extends ConsumerState<BabyGrowthScreen> {
                       Expanded(
                         child: _MetricTile(
                           value: '${records.length}',
-                          label: 'Checks',
+                          label: tr('Checks'),
                           color: DigiMamaColors.coralCard,
                         ),
                       ),
@@ -255,7 +257,7 @@ class _BabyGrowthScreenState extends ConsumerState<BabyGrowthScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'Daily Movement',
+                              tr('Daily Movement'),
                               style: DigiMamaTypography.bodyMedium()
                                   .copyWith(fontWeight: FontWeight.w600),
                             ),
@@ -318,20 +320,20 @@ class _BabyGrowthScreenState extends ConsumerState<BabyGrowthScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'Weight Curve (kg)',
+                              tr('Weight Curve (kg)'),
                               style: DigiMamaTypography.bodyMedium()
                                   .copyWith(fontWeight: FontWeight.w600),
                             ),
                             TextButton(
                               onPressed: widget.onOpenAsha,
-                              child: const Text('Ask Asha'),
+                              child: Text(tr('Ask Asha')),
                             ),
                           ],
                         ),
                         const SizedBox(height: 8),
                         if (records.length < 2)
                           Text(
-                            'Tap + to plot your curve',
+                            tr('Tap + to plot your curve'),
                             style: DigiMamaTypography.caption(),
                           )
                         else

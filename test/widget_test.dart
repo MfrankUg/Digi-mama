@@ -46,8 +46,11 @@ void main() {
     expect(find.bySemanticsLabel('DigiMama logo'), findsOneWidget);
     expect(find.text('Hello, Sarah'), findsOneWidget);
     expect(find.text('Baby growth\nOverview'), findsOneWidget);
-    expect(find.text('Mind Dump'), findsOneWidget);
-    expect(find.text('Baby Growth\nTracker'), findsOneWidget);
+    // Insight cards sit at the bottom of Home (no Mind Dump / tracker cards).
+    expect(find.text('Mind Dump'), findsNothing);
+    expect(find.text('Baby Growth'), findsOneWidget);
+    // Onboarding no longer asks for a due date; Home asks instead.
+    expect(find.text('How far along are you?'), findsOneWidget);
   });
 
   testWidgets('Home dashboard navigates to Asha companion and sends message', (
@@ -154,7 +157,9 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Awaka').first);
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Oli otya, Sarah'), findsOneWidget);
-      expect(find.text('Wummuza Obwongo'), findsOneWidget);
+      expect(find.text('Wiiki 16 · Ekitundu 2'), findsOneWidget);
+      // Insight cards follow the language too.
+      expect(find.text('Wiiki 16 · Obunene bwa ova'), findsOneWidget);
     },
   );
 

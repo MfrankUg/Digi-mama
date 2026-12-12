@@ -14,6 +14,7 @@ import 'asha_controller.dart';
 import 'asha_engine.dart';
 import 'asha_mascot.dart';
 import '../sos/sos_screen.dart';
+import '../../core/localization/tr.dart';
 
 /// Where the live call is in its turn-taking loop.
 enum LiveCallPhase { connecting, listening, thinking, speaking, muted, ended }
@@ -101,7 +102,7 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
     try {
       if (_cameras.isEmpty) _cameras = await availableCameras();
       if (_cameras.isEmpty) {
-        setState(() => _cameraNote = 'No camera found on this device.');
+        setState(() => _cameraNote = tr('No camera found on this device.'));
         return;
       }
       final description =
@@ -128,7 +129,7 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
       await old?.dispose();
     } catch (_) {
       if (mounted) {
-        setState(() => _cameraNote = 'Camera is off or not allowed.');
+        setState(() => _cameraNote = tr('Camera is off or not allowed.'));
       }
     }
   }
@@ -343,13 +344,13 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
   }
 
   String get _statusText => switch (_phase) {
-    LiveCallPhase.connecting => 'Connecting…',
+    LiveCallPhase.connecting => tr('Connecting…'),
     LiveCallPhase.listening =>
-      _micUnavailable ? 'Mic unavailable · tap a topic' : 'Listening…',
-    LiveCallPhase.thinking => 'Asha is thinking…',
-    LiveCallPhase.speaking => 'Asha is speaking · tap her to interrupt',
-    LiveCallPhase.muted => 'You are muted',
-    LiveCallPhase.ended => 'Call ended',
+      _micUnavailable ? tr('Mic unavailable · tap a topic') : tr('Listening…'),
+    LiveCallPhase.thinking => tr('Asha is thinking…'),
+    LiveCallPhase.speaking => tr('Asha is speaking · tap her to interrupt'),
+    LiveCallPhase.muted => tr('You are muted'),
+    LiveCallPhase.ended => tr('Call ended'),
   };
 
   @override
@@ -450,7 +451,7 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
             ),
             const SizedBox(height: 8),
             Text(
-              _cameraOn ? (_cameraNote ?? 'Starting camera…') : 'Camera off',
+              _cameraOn ? (_cameraNote ?? tr('Starting camera…')) : tr('Camera off'),
               style: DigiMamaTypography.caption(
                 color: Colors.white.withValues(alpha: 0.75),
               ),
@@ -510,8 +511,8 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
     return Semantics(
       button: true,
       label: _phase == LiveCallPhase.speaking
-          ? 'Interrupt Asha'
-          : 'Asha on the call',
+          ? tr('Interrupt Asha')
+          : tr('Asha on the call'),
       excludeSemantics: true,
       child: GestureDetector(
         onTap: _interrupt,
@@ -570,7 +571,7 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      'Asha',
+                      tr('Asha'),
                       style: DigiMamaTypography.caption(
                         color: Colors.white,
                       ).copyWith(fontWeight: FontWeight.w700),
@@ -600,20 +601,19 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
             Align(
               alignment: Alignment.centerRight,
               child: _CaptionBubble(
-                speaker: 'You',
+                speaker: tr('You'),
                 text: _userCaption,
                 light: false,
               ),
             ),
           if (_ashaCaption.isNotEmpty) ...[
             const SizedBox(height: 8),
-            _CaptionBubble(speaker: 'Asha', text: _ashaCaption, light: true),
+            _CaptionBubble(speaker: tr('Asha'), text: _ashaCaption, light: true),
           ],
           if (_micUnavailable) ...[
             const SizedBox(height: 8),
             Text(
-              'I can\'t hear you on this device. Tap a topic below and I\'ll '
-              'answer.',
+              tr('I can\'t hear you on this device. Tap a topic below and I\'ll answer.'),
               textAlign: TextAlign.center,
               style: DigiMamaTypography.caption(color: Colors.white70),
             ),
@@ -671,23 +671,23 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
         _CallButton(
-          label: _cameraOn ? 'Turn camera off' : 'Turn camera on',
+          label: _cameraOn ? tr('Turn camera off') : tr('Turn camera on'),
           icon: _cameraOn ? Icons.videocam_rounded : Icons.videocam_off_rounded,
           onTap: _toggleCamera,
         ),
         _CallButton(
-          label: 'Flip camera',
+          label: tr('Flip camera'),
           icon: Icons.cameraswitch_rounded,
           onTap: _cameras.length > 1 && _cameraOn ? _flipCamera : null,
         ),
         _CallButton(
-          label: _muted ? 'Unmute' : 'Mute',
+          label: _muted ? tr('Unmute') : tr('Mute'),
           icon: _muted ? Icons.mic_off_rounded : Icons.mic_rounded,
           onTap: _toggleMute,
           highlighted: _muted,
         ),
         _CallButton(
-          label: 'End call',
+          label: tr('End call'),
           icon: Icons.call_end_rounded,
           onTap: _endCall,
           danger: true,
@@ -836,7 +836,7 @@ class _SosPill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'SOS Emergency',
+      label: tr('SOS Emergency'),
       excludeSemantics: true,
       child: Material(
         color: highlight
@@ -854,7 +854,7 @@ class _SosPill extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             child: Text(
-              highlight ? 'SOS · get help' : 'SOS',
+              highlight ? tr('SOS · get help') : tr('SOS'),
               style: DigiMamaTypography.caption(
                 color: Colors.white,
               ).copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.4),

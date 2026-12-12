@@ -1,5 +1,6 @@
 import '../../core/localization/app_localizations.dart';
 import '../../shared/models/maternal_models.dart';
+import '../../core/localization/tr.dart';
 
 class AshaPromptOption {
   const AshaPromptOption({
@@ -241,7 +242,7 @@ class AshaCompanionEngine {
     if (urgentKeywords.any(lower.contains)) {
       return AshaReply(
         text:
-            'I hear you, $name. I am your supportive companion, not a doctor, so I cannot diagnose symptoms. Because you mentioned a potential warning sign, please go straight to your nearest health facility or contact a verified midwife right away — do not wait.',
+            tr('I hear you, {name}. I am your supportive companion, not a doctor, so I cannot diagnose symptoms. Because you mentioned a potential warning sign, please go straight to your nearest health facility or contact a verified midwife right away — do not wait.', {'name': name}),
         suggestCare: true,
         isUrgent: true,
         recommendedRoute: 'care',
@@ -251,7 +252,7 @@ class AshaCompanionEngine {
     if (lower.contains('pain') || lower.contains('tired') || lower.contains('fatigue') || lower.contains('back')) {
       return AshaReply(
         text:
-            'Thank you for sharing, $name. Mild back ache and tiredness can be common as baby grows, especially when resting or lifting. Try lying on your left side with a pillow between your knees, and share ongoing discomfort with your midwife. If pain becomes severe, seek urgent care immediately.',
+            tr('Thank you for sharing, {name}. Mild back ache and tiredness can be common as baby grows, especially when resting or lifting. Try lying on your left side with a pillow between your knees, and share ongoing discomfort with your midwife. If pain becomes severe, seek urgent care immediately.', {'name': name}),
         suggestCare: true,
       );
     }
@@ -264,9 +265,9 @@ class AshaCompanionEngine {
         lower.contains('water') ||
         lower.contains('mmere') ||
         lower.contains('chakula')) {
-      return const AshaReply(
+      return AshaReply(
         text:
-            'Great question! Locally available iron and calcium-rich foods like dodo, nakati, beans, groundnut sauce, mukene, eggs, and warm milk support both you and baby. Pair iron-rich meals with orange or mango, drink clean boiled water, and take your prenatal iron-folate tablets.',
+            tr('Great question! Locally available iron and calcium-rich foods like dodo, nakati, beans, groundnut sauce, mukene, eggs, and warm milk support both you and baby. Pair iron-rich meals with orange or mango, drink clean boiled water, and take your prenatal iron-folate tablets.'),
         recommendedRoute: 'nutrition',
       );
     }
@@ -278,9 +279,9 @@ class AshaCompanionEngine {
         lower.contains('visit') ||
         lower.contains('appointment') ||
         lower.contains('ddwaliro')) {
-      return const AshaReply(
+      return AshaReply(
         text:
-            'Let\'s make reaching your clinic easier together. You can browse verified clinics and midwives in Care, or submit a private transport support request in Mama Support.',
+            tr('Let\'s make reaching your clinic easier together. You can browse verified clinics and midwives in Care, or submit a private transport support request in Mama Support.'),
         suggestCare: true,
         recommendedRoute: 'care',
       );
@@ -289,7 +290,7 @@ class AshaCompanionEngine {
     if (lower.contains('baby') || lower.contains('growth') || lower.contains('kick') || lower.contains('week')) {
       return AshaReply(
         text:
-            'At Week $pregnancyWeek (${PregnancyCalculator.sizeComparisonForWeek(pregnancyWeek)}), your baby is steadily developing. You can view weekly milestones and log baby growth records anytime in the Baby Growth Tracker.',
+            tr('At Week {pregnancyWeek} ({size}), your baby is steadily developing. You can view weekly milestones and log baby growth records anytime in the Baby Growth Tracker.', {'pregnancyWeek': pregnancyWeek, 'size': PregnancyCalculator.sizeComparisonForWeek(pregnancyWeek)}),
         recommendedRoute: 'insights',
       );
     }
@@ -297,14 +298,14 @@ class AshaCompanionEngine {
     if (lower.contains('learn') || lower.contains('lesson') || lower.contains('quiz')) {
       return AshaReply(
         text:
-            'I love that you want to learn, $name! Tap Guided Learning to explore bite-sized, offline maternal lessons together.',
+            tr('I love that you want to learn, {name}! Tap Guided Learning to explore bite-sized, offline maternal lessons together.', {'name': name}),
         recommendedRoute: 'learning',
       );
     }
 
     return AshaReply(
       text:
-          'Thank you for sharing, $name. At Week $pregnancyWeek, resting well, drinking clean water, eating nourishing local meals, and keeping your scheduled antenatal visits help both you and baby thrive. Would you like to explore your weekly insights or connect with a verified midwife?',
+          tr('Thank you for sharing, {name}. At Week {pregnancyWeek}, resting well, drinking clean water, eating nourishing local meals, and keeping your scheduled antenatal visits help both you and baby thrive. Would you like to explore your weekly insights or connect with a verified midwife?', {'name': name, 'pregnancyWeek': pregnancyWeek}),
       suggestCare: false,
     );
   }
@@ -344,15 +345,15 @@ class AshaCompanionEngine {
 
     if (urgentKeywords.any(lower.contains)) {
       return MindDumpResult(
-        doNowTitle: 'Reach a midwife or clinic right now',
+        doNowTitle: tr('Reach a midwife or clinic right now'),
         doNowDetail:
-            'You mentioned a possible warning sign. Please go to your nearest health facility or call a verified midwife immediately.',
-        canWaitItems: const [
-          'Household chores and errands',
-          'Weekly reading or checklist items',
+            tr('You mentioned a possible warning sign. Please go to your nearest health facility or call a verified midwife immediately.'),
+        canWaitItems: [
+          tr('Household chores and errands'),
+          tr('Weekly reading or checklist items'),
         ],
         ashaEncouragement:
-            'I am right here with you, $name. Your safety and baby\'s safety come first.',
+            tr('I am right here with you, {name}. Your safety and baby\'s safety come first.', {'name': name}),
         isUrgent: true,
         suggestedMinutes: 1,
       );
@@ -365,16 +366,16 @@ class AshaCompanionEngine {
         lower.contains('rest') ||
         lower.contains('heavy')) {
       return MindDumpResult(
-        doNowTitle: 'Drink one cup of water & rest on your left side',
+        doNowTitle: tr('Drink one cup of water & rest on your left side'),
         doNowDetail:
-            'Place a pillow between your knees and let your shoulders drop for 3 quiet minutes.',
-        canWaitItems: const [
-          'Extra chores around the house',
-          'Planning next week\'s meals',
-          'Reading long articles today',
+            tr('Place a pillow between your knees and let your shoulders drop for 3 quiet minutes.'),
+        canWaitItems: [
+          tr('Extra chores around the house'),
+          tr('Planning next week\'s meals'),
+          tr('Reading long articles today'),
         ],
         ashaEncouragement:
-            'Growing a baby at Week $pregnancyWeek takes real energy, $name. Resting is care.',
+            tr('Growing a baby at Week {pregnancyWeek} takes real energy, {name}. Resting is care.', {'pregnancyWeek': pregnancyWeek, 'name': name}),
         suggestedMinutes: 3,
       );
     }
@@ -387,15 +388,15 @@ class AshaCompanionEngine {
         lower.contains('bag') ||
         lower.contains('appointment')) {
       return MindDumpResult(
-        doNowTitle: 'Put your maternity card & 2 questions in one place',
+        doNowTitle: tr('Put your maternity card & 2 questions in one place'),
         doNowDetail:
-            'Write down your top two questions for your midwife so you feel calm and ready.',
-        canWaitItems: const [
-          'Packing the entire birth bag today',
-          'Checking every future visit date',
+            tr('Write down your top two questions for your midwife so you feel calm and ready.'),
+        canWaitItems: [
+          tr('Packing the entire birth bag today'),
+          tr('Checking every future visit date'),
         ],
         ashaEncouragement:
-            'One small step makes your antenatal visit feel much lighter, $name.',
+            tr('One small step makes your antenatal visit feel much lighter, {name}.', {'name': name}),
         suggestedMinutes: 3,
       );
     }
@@ -407,29 +408,29 @@ class AshaCompanionEngine {
         lower.contains('iron') ||
         lower.contains('nausea')) {
       return MindDumpResult(
-        doNowTitle: 'Have a small nourishing snack & clean water',
+        doNowTitle: tr('Have a small nourishing snack & clean water'),
         doNowDetail:
-            'Try groundnuts, a banana, warm milk, or beans with greens — small portions are completely fine.',
-        canWaitItems: const [
-          'Tracking every meal perfectly',
-          'Cooking a complicated dinner',
+            tr('Try groundnuts, a banana, warm milk, or beans with greens — small portions are completely fine.'),
+        canWaitItems: [
+          tr('Tracking every meal perfectly'),
+          tr('Cooking a complicated dinner'),
         ],
         ashaEncouragement:
-            'Small, steady nourishment helps both you and baby thrive, $name.',
+            tr('Small, steady nourishment helps both you and baby thrive, {name}.', {'name': name}),
         suggestedMinutes: 3,
       );
     }
 
     return MindDumpResult(
-      doNowTitle: 'Take 3 slow breaths & drink a cup of clean water',
+      doNowTitle: tr('Take 3 slow breaths & drink a cup of clean water'),
       doNowDetail:
-          'You do not have to solve everything at once. Let us start with one calm moment together.',
-      canWaitItems: const [
-        'Everything that is not urgent today',
-        'Long checklists and extra errands',
+          tr('You do not have to solve everything at once. Let us start with one calm moment together.'),
+      canWaitItems: [
+        tr('Everything that is not urgent today'),
+        tr('Long checklists and extra errands'),
       ],
       ashaEncouragement:
-          'Thank you for sharing everything on your mind, $name. One gentle step is enough right now.',
+          tr('Thank you for sharing everything on your mind, {name}. One gentle step is enough right now.', {'name': name}),
       suggestedMinutes: 2,
     );
   }

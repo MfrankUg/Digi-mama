@@ -1,55 +1,56 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../shared/providers/app_providers.dart';
 import 'connect_models.dart';
+import '../../core/localization/tr.dart';
 
 class CommunityForumNotifier extends StateNotifier<List<CommunityPost>> {
   CommunityForumNotifier() : super(_initialPosts);
 
   static final List<CommunityPost> _initialPosts = [
-    const CommunityPost(
+    CommunityPost(
       id: 'post-1',
-      authorName: 'Grace Namukasa',
-      stageLabel: 'Week 22',
+      authorName: tr('Grace Namukasa'),
+      stageLabel: tr('Week 22'),
       topic: 'Nutrition',
       content:
-          'Adding groundnut sauce with dodo and a small orange after lunch really helped my energy this week. What local iron-rich meals are other mamas enjoying?',
+          tr('Adding groundnut sauce with dodo and a small orange after lunch really helped my energy this week. What local iron-rich meals are other mamas enjoying?'),
       timeAgo: '2h',
       likesCount: 14,
       replies: [
         CommunityReply(
           id: 'rep-1',
-          authorName: 'Amina K.',
-          text: 'Mukene with nakati and sweet potatoes has been my favourite!',
+          authorName: tr('Amina K.'),
+          text: tr('Mukene with nakati and sweet potatoes has been my favourite!'),
           timeAgo: '1h',
         ),
       ],
     ),
-    const CommunityPost(
+    CommunityPost(
       id: 'post-2',
-      authorName: 'Resty N.',
-      stageLabel: 'Week 31',
+      authorName: tr('Resty N.'),
+      stageLabel: tr('Week 31'),
       topic: 'Clinic Tips',
       content:
-          'Reminder to pack your maternity card and a bottle of boiled water before antenatal morning visits at Kawempe. Arriving before 8 AM made the queue much faster.',
+          tr('Reminder to pack your maternity card and a bottle of boiled water before antenatal morning visits at Kawempe. Arriving before 8 AM made the queue much faster.'),
       timeAgo: '5h',
       likesCount: 21,
       replies: [],
     ),
-    const CommunityPost(
+    CommunityPost(
       id: 'post-3',
-      authorName: 'Anonymous Mama',
-      stageLabel: 'New Mom',
+      authorName: tr('Anonymous Mama'),
+      stageLabel: tr('New Mom'),
       topic: 'Support',
       content:
-          'My baby is 3 weeks old and night feeds feel exhausting sometimes. Sending love to every mama awake tonight — we are doing our best.',
+          tr('My baby is 3 weeks old and night feeds feel exhausting sometimes. Sending love to every mama awake tonight — we are doing our best.'),
       timeAgo: '1d',
       likesCount: 32,
       isAnonymous: true,
       replies: [
         CommunityReply(
           id: 'rep-2',
-          authorName: 'Brenda M.',
-          text: 'You are doing wonderfully, Mama! Resting whenever baby sleeps helped me so much.',
+          authorName: tr('Brenda M.'),
+          text: tr('You are doing wonderfully, Mama! Resting whenever baby sleeps helped me so much.'),
           timeAgo: '19h',
         ),
       ],
@@ -67,11 +68,11 @@ class CommunityForumNotifier extends StateNotifier<List<CommunityPost>> {
     if (cleaned.isEmpty) return;
     final post = CommunityPost(
       id: 'post-${DateTime.now().millisecondsSinceEpoch}',
-      authorName: isAnonymous ? 'Anonymous Mama' : authorName,
+      authorName: isAnonymous ? tr('Anonymous Mama') : authorName,
       stageLabel: stageLabel,
       topic: topic,
       content: cleaned,
-      timeAgo: 'Just now',
+      timeAgo: tr('Just now'),
       isAnonymous: isAnonymous,
     );
     state = [post, ...state];
@@ -101,7 +102,7 @@ class CommunityForumNotifier extends StateNotifier<List<CommunityPost>> {
       id: 'rep-${DateTime.now().millisecondsSinceEpoch}',
       authorName: authorName,
       text: cleaned,
-      timeAgo: 'Just now',
+      timeAgo: tr('Just now'),
     );
     state = [
       for (final post in state)
@@ -142,15 +143,15 @@ class MaternalSavingsNotifier extends StateNotifier<MaternalSavingsState> {
               SavingsEntry(
                 id: 'sav-1',
                 amountUgx: 80000,
-                note: 'Antenatal & scan reserve',
-                channel: 'Mobile Money',
+                note: tr('Antenatal & scan reserve'),
+                channel: tr('Mobile Money'),
                 recordedAt: DateTime.now().subtract(const Duration(days: 12)),
               ),
               SavingsEntry(
                 id: 'sav-2',
                 amountUgx: 65000,
-                note: 'Birth bag & clinic transport',
-                channel: 'Cash Box',
+                note: tr('Birth bag & clinic transport'),
+                channel: tr('Cash Box'),
                 recordedAt: DateTime.now().subtract(const Duration(days: 4)),
               ),
             ],
@@ -166,7 +167,7 @@ class MaternalSavingsNotifier extends StateNotifier<MaternalSavingsState> {
     final entry = SavingsEntry(
       id: 'sav-${DateTime.now().millisecondsSinceEpoch}',
       amountUgx: amountUgx,
-      note: note.trim().isEmpty ? 'Maternal care savings' : note.trim(),
+      note: note.trim().isEmpty ? tr('Maternal care savings') : note.trim(),
       channel: channel,
       recordedAt: DateTime.now(),
     );
@@ -195,39 +196,39 @@ class PolicyApplicationsNotifier extends StateNotifier<List<PolicyApplication>> 
 
   final Ref _ref;
 
-  static const List<InsurancePlanOption> plans = [
+  static List<InsurancePlanOption> get plans => [
     InsurancePlanOption(
       id: 'mama-basic',
-      name: 'Mama Care Basic',
-      monthlyUgx: 'UGX 18,000 / mo',
-      summary: 'Essential antenatal visits, lab checks, and safe facility delivery.',
+      name: tr('Mama Care Basic'),
+      monthlyUgx: tr('UGX 18,000 / mo'),
+      summary: tr('Essential antenatal visits, lab checks, and safe facility delivery.'),
       highlights: [
-        '4 antenatal clinic check-ups',
-        'Routine blood & urine tests',
-        'Normal facility delivery cover',
+        tr('4 antenatal clinic check-ups'),
+        tr('Routine blood & urine tests'),
+        tr('Normal facility delivery cover'),
       ],
       accentHex: 0xFFE5F7F0,
     ),
     InsurancePlanOption(
       id: 'mama-plus',
-      name: 'Mama & Baby Plus',
-      monthlyUgx: 'UGX 35,000 / mo',
-      summary: 'Full maternity, C-section protection, and 12 months of newborn care.',
+      name: tr('Mama & Baby Plus'),
+      monthlyUgx: tr('UGX 35,000 / mo'),
+      summary: tr('Full maternity, C-section protection, and 12 months of newborn care.'),
       highlights: [
-        'All antenatal + ultrasound scans',
-        'Normal & C-section delivery cover',
-        'Postnatal + newborn immunisation visits',
+        tr('All antenatal + ultrasound scans'),
+        tr('Normal & C-section delivery cover'),
+        tr('Postnatal + newborn immunisation visits'),
       ],
       accentHex: 0xFFFFF4CC,
     ),
     InsurancePlanOption(
       id: 'mama-emergency',
-      name: 'Safe Referral Rider',
-      monthlyUgx: 'UGX 9,500 / mo',
-      summary: 'Emergency clinic transport & urgent obstetric referral support.',
+      name: tr('Safe Referral Rider'),
+      monthlyUgx: tr('UGX 9,500 / mo'),
+      summary: tr('Emergency clinic transport & urgent obstetric referral support.'),
       highlights: [
-        '24/7 emergency transport support',
-        'Partner hospital referral coordination',
+        tr('24/7 emergency transport support'),
+        tr('Partner hospital referral coordination'),
       ],
       accentHex: 0xFFFDE5E1,
     ),

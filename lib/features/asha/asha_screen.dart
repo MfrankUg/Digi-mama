@@ -12,6 +12,7 @@ import 'asha_controller.dart';
 import 'asha_engine.dart';
 import 'asha_mascot.dart';
 import 'asha_live_call_screen.dart';
+import '../../core/localization/tr.dart';
 
 /// Full-bleed Living World "Meet Asha" companion screen featuring a lush
 /// painted green meadow environment, lively waving/jumping/asking Asha,
@@ -280,10 +281,10 @@ class _AshaScreenState extends ConsumerState<AshaScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Ask Asha', style: DigiMamaTypography.cardTitle()),
+              Text(tr('Ask Asha'), style: DigiMamaTypography.cardTitle()),
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('Close'),
+                child: Text(tr('Close')),
               ),
             ],
           ),
@@ -358,14 +359,14 @@ class _AshaScreenState extends ConsumerState<AshaScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Conversation', style: DigiMamaTypography.cardTitle()),
+              Text(tr('Conversation'), style: DigiMamaTypography.cardTitle()),
               if (messages.isNotEmpty)
                 TextButton(
                   onPressed: () {
                     ref.read(ashaChatProvider.notifier).clearChat();
                     Navigator.of(ctx).pop();
                   },
-                  child: const Text('Clear'),
+                  child: Text(tr('Clear')),
                 ),
             ],
           ),
@@ -374,7 +375,7 @@ class _AshaScreenState extends ConsumerState<AshaScreen>
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 18),
               child: Text(
-                'Tap + or the mic to start talking with Asha.',
+                tr('Tap + or the mic to start talking with Asha.'),
                 textAlign: TextAlign.center,
                 style: DigiMamaTypography.body(
                   color: DigiMamaColors.textSecondary,
@@ -398,7 +399,7 @@ class _AshaScreenState extends ConsumerState<AshaScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isAsha ? 'Asha' : 'You',
+                        isAsha ? tr('Asha') : tr('You'),
                         style: DigiMamaTypography.caption(
                           color: DigiMamaColors.primaryTeal,
                         ).copyWith(fontWeight: FontWeight.w700),
@@ -427,7 +428,7 @@ class _AshaScreenState extends ConsumerState<AshaScreen>
 
     final liveSpeechText = _statusNote ??
         lastAshaMsg?.text ??
-        'Hi ${profile.preferredName}! What would you like to talk about today?';
+        tr('Hi {preferredName}! What would you like to talk about today?', {'preferredName': profile.preferredName});
 
     return Scaffold(
       backgroundColor: const Color(0xFF4CD6F6),
@@ -458,7 +459,7 @@ class _AshaScreenState extends ConsumerState<AshaScreen>
                     children: [
                       Semantics(
                         button: true,
-                        label: 'Back',
+                        label: tr('Back'),
                         child: InkWell(
                           onTap: widget.onBack,
                           customBorder: const CircleBorder(),
@@ -482,7 +483,7 @@ class _AshaScreenState extends ConsumerState<AshaScreen>
                       ),
                       Semantics(
                         button: true,
-                        label: 'Conversation drawer',
+                        label: tr('Conversation drawer'),
                         child: InkWell(
                           onTap: () {
                             setState(() => _showCaption = !_showCaption);
@@ -515,7 +516,7 @@ class _AshaScreenState extends ConsumerState<AshaScreen>
                       ),
                       Semantics(
                         button: true,
-                        label: 'Explore topics',
+                        label: tr('Explore topics'),
                         child: IconButton(
                           onPressed: _openPromptsSheet,
                           icon: const Icon(
@@ -587,7 +588,7 @@ class _AshaScreenState extends ConsumerState<AshaScreen>
                                   Icons.local_hospital_rounded,
                                   size: 16,
                                 ),
-                                label: const Text('Open Care'),
+                                label: Text(tr('Open Care')),
                               ),
                             ),
                           ],
@@ -646,8 +647,8 @@ class _AshaScreenState extends ConsumerState<AshaScreen>
                               controller: _textController,
                               textInputAction: TextInputAction.send,
                               onSubmitted: (v) => _send(v),
-                              decoration: const InputDecoration(
-                                hintText: 'Message Asha...',
+                              decoration: InputDecoration(
+                                hintText: tr('Message Asha...'),
                                 border: InputBorder.none,
                                 filled: false,
                                 contentPadding: EdgeInsets.symmetric(
@@ -662,7 +663,7 @@ class _AshaScreenState extends ConsumerState<AshaScreen>
                               Icons.arrow_upward_rounded,
                               color: DigiMamaColors.primaryTeal,
                             ),
-                            tooltip: 'Send message',
+                            tooltip: tr('Send message'),
                           ),
                         ],
                       ),
@@ -677,7 +678,7 @@ class _AshaScreenState extends ConsumerState<AshaScreen>
                     children: [
                       Semantics(
                         button: true,
-                        label: 'Live video chat with Asha',
+                        label: tr('Live video chat with Asha'),
                         child: InkWell(
                           onTap: _openVideoCallSheet,
                           customBorder: const CircleBorder(),
@@ -699,7 +700,7 @@ class _AshaScreenState extends ConsumerState<AshaScreen>
                       ),
                       Semantics(
                         button: true,
-                        label: 'Type a message',
+                        label: tr('Type a message'),
                         child: IconButton(
                           onPressed: () {
                             setState(() => _showChatBar = !_showChatBar);
@@ -736,10 +737,10 @@ class _AshaScreenState extends ConsumerState<AshaScreen>
                             Semantics(
                               button: true,
                               label: isSpeaking
-                                  ? 'Stop Asha speaking'
+                                  ? tr('Stop Asha speaking')
                                   : isListening
-                                  ? 'Stop listening'
-                                  : 'Close',
+                                  ? tr('Stop listening')
+                                  : tr('Close'),
                               child: InkWell(
                                 onTap: _handleRedAction,
                                 customBorder: const CircleBorder(),
@@ -764,8 +765,8 @@ class _AshaScreenState extends ConsumerState<AshaScreen>
                             Semantics(
                               button: true,
                               label: isListening
-                                  ? 'Stop listening'
-                                  : 'Talk to Asha',
+                                  ? tr('Stop listening')
+                                  : tr('Talk to Asha'),
                               child: InkWell(
                                 onTap: _toggleMic,
                                 customBorder: const CircleBorder(),

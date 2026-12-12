@@ -8,6 +8,7 @@ import '../../shared/models/maternal_models.dart';
 import '../../shared/providers/app_providers.dart';
 import 'asha_controller.dart';
 import 'asha_mascot.dart';
+import '../../core/localization/tr.dart';
 
 /// Tolan-rebuilt "Asha's Notebook" — What Asha remembers about the mother.
 /// Fully transparent, offline-persisted, and editable so Asha never feels forgetful.
@@ -26,12 +27,13 @@ class AshaNotebookScreen extends ConsumerStatefulWidget {
 class _AshaNotebookScreenState extends ConsumerState<AshaNotebookScreen> {
   late final AshaController _ashaController;
 
-  static const _categories = <(String, String, Color, IconData)>[
-    ('stage', 'Stage', DigiMamaColors.mintPill, Icons.pregnant_woman_rounded),
-    ('visit', 'Visit', DigiMamaColors.skyCard, Icons.event_note_rounded),
-    ('preference', 'Preference', DigiMamaColors.butterCard, Icons.favorite_outline_rounded),
-    ('care', 'Care', DigiMamaColors.coralCard, Icons.spa_outlined),
-    ('note', 'Note', DigiMamaColors.lightMint, Icons.sticky_note_2_outlined),
+  static List<(String, String, Color, IconData)> get _categories =>
+      <(String, String, Color, IconData)>[
+    ('stage', tr('Stage'), DigiMamaColors.mintPill, Icons.pregnant_woman_rounded),
+    ('visit', tr('Visit'), DigiMamaColors.skyCard, Icons.event_note_rounded),
+    ('preference', tr('Preference'), DigiMamaColors.butterCard, Icons.favorite_outline_rounded),
+    ('care', tr('Care'), DigiMamaColors.coralCard, Icons.spa_outlined),
+    ('note', tr('Note'), DigiMamaColors.lightMint, Icons.sticky_note_2_outlined),
   ];
 
   @override
@@ -49,7 +51,7 @@ class _AshaNotebookScreenState extends ConsumerState<AshaNotebookScreen> {
   (String, Color, IconData) _metaForCategory(String category) {
     final match = _categories.where((c) => c.$1 == category).firstOrNull;
     if (match != null) return (match.$2, match.$3, match.$4);
-    return ('Note', DigiMamaColors.lightMint, Icons.sticky_note_2_outlined);
+    return (tr('Note'), DigiMamaColors.lightMint, Icons.sticky_note_2_outlined);
   }
 
   void _openEditorSheet({AshaMemoryItem? existing}) {
@@ -67,12 +69,12 @@ class _AshaNotebookScreenState extends ConsumerState<AshaNotebookScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  existing == null ? 'Add to Asha\'s Notebook' : 'Edit memory',
+                  existing == null ? tr('Add to Asha\'s Notebook') : tr('Edit memory'),
                   style: DigiMamaTypography.cardTitle(),
                 ),
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: const Text('Close'),
+                  child: Text(tr('Close')),
                 ),
               ],
             ),
@@ -102,8 +104,8 @@ class _AshaNotebookScreenState extends ConsumerState<AshaNotebookScreen> {
               controller: controller,
               maxLines: 3,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                hintText: 'e.g. Prefers resting on left side after lunch',
+              decoration: InputDecoration(
+                hintText: tr('e.g. Prefers resting on left side after lunch'),
               ),
             ),
             const SizedBox(height: 14),
@@ -127,7 +129,7 @@ class _AshaNotebookScreenState extends ConsumerState<AshaNotebookScreen> {
                 _ashaController.happyJump();
                 if (ctx.mounted) Navigator.of(ctx).pop();
               },
-              child: Text(existing == null ? 'Save to Notebook' : 'Save changes'),
+              child: Text(existing == null ? tr('Save to Notebook') : tr('Save changes')),
             ),
           ],
         ),
@@ -153,7 +155,7 @@ class _AshaNotebookScreenState extends ConsumerState<AshaNotebookScreen> {
                   DigiMamaCircleIconButton(
                     icon: const Icon(Icons.chevron_left_rounded, size: 22),
                     onTap: widget.onBack,
-                    semanticLabel: 'Back',
+                    semanticLabel: tr('Back'),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -161,13 +163,13 @@ class _AshaNotebookScreenState extends ConsumerState<AshaNotebookScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Asha\'s Notebook',
+                          tr('Asha\'s Notebook'),
                           style: DigiMamaTypography.cardTitle(),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          'What I remember about ${profile.preferredName}',
+                          tr('What I remember about {preferredName}', {'preferredName': profile.preferredName}),
                           style: DigiMamaTypography.caption(
                             color: DigiMamaColors.primaryTeal,
                           ).copyWith(fontWeight: FontWeight.w600),
@@ -180,7 +182,7 @@ class _AshaNotebookScreenState extends ConsumerState<AshaNotebookScreen> {
                   DigiMamaCircleIconButton(
                     icon: const Icon(Icons.add_rounded, size: 22),
                     onTap: () => _openEditorSheet(),
-                    semanticLabel: 'Add memory',
+                    semanticLabel: tr('Add memory'),
                   ),
                 ],
               ),
@@ -211,13 +213,13 @@ class _AshaNotebookScreenState extends ConsumerState<AshaNotebookScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Saved privately on your phone',
+                                tr('Saved privately on your phone'),
                                 style: DigiMamaTypography.bodyMedium()
                                     .copyWith(fontWeight: FontWeight.w600),
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Tap any note to edit or remove it anytime.',
+                                tr('Tap any note to edit or remove it anytime.'),
                                 style: DigiMamaTypography.caption(
                                   color: DigiMamaColors.textSecondary,
                                 ),
@@ -248,13 +250,13 @@ class _AshaNotebookScreenState extends ConsumerState<AshaNotebookScreen> {
                           ),
                           const SizedBox(height: 10),
                           Text(
-                            'Your notebook is empty',
+                            tr('Your notebook is empty'),
                             style: DigiMamaTypography.bodyMedium()
                                 .copyWith(fontWeight: FontWeight.w600),
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Add anything you want Asha to remember for your visits and check-ins.',
+                            tr('Add anything you want Asha to remember for your visits and check-ins.'),
                             textAlign: TextAlign.center,
                             style: DigiMamaTypography.caption(),
                           ),
@@ -337,7 +339,7 @@ class _AshaNotebookScreenState extends ConsumerState<AshaNotebookScreen> {
                                     size: 20,
                                     color: DigiMamaColors.textSecondary,
                                   ),
-                                  tooltip: 'Remove memory',
+                                  tooltip: tr('Remove memory'),
                                 ),
                               ],
                             ),
@@ -350,7 +352,7 @@ class _AshaNotebookScreenState extends ConsumerState<AshaNotebookScreen> {
                   ElevatedButton.icon(
                     onPressed: () => _openEditorSheet(),
                     icon: const Icon(Icons.add_rounded, size: 18),
-                    label: const Text('Add something for Asha to remember'),
+                    label: Text(tr('Add something for Asha to remember')),
                   ),
                 ],
               ),

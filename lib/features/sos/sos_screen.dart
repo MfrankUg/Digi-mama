@@ -7,6 +7,7 @@ import '../../core/theme/digimama_theme.dart';
 import '../../core/theme/digimama_typography.dart';
 import '../../shared/models/maternal_models.dart';
 import '../../shared/providers/app_providers.dart';
+import '../../core/localization/tr.dart';
 
 /// Light, on-theme SOS emergency screen with glowing emergency trigger,
 /// loved-one emergency contact inputs, and one-tap calling.
@@ -22,12 +23,12 @@ class SosScreen extends ConsumerStatefulWidget {
 class _SosScreenState extends ConsumerState<SosScreen>
     with SingleTickerProviderStateMixin {
 
-  static const _relationships = <String>[
-    'Partner',
-    'Mother',
-    'Sister',
-    'Midwife',
-    'Friend',
+  static List<String> get _relationships => <String>[
+    tr('Partner'),
+    tr('Mother'),
+    tr('Sister'),
+    tr('Midwife'),
+    tr('Friend'),
   ];
 
   late final AnimationController _pulseCtrl;
@@ -35,7 +36,7 @@ class _SosScreenState extends ConsumerState<SosScreen>
   final TextEditingController _phoneController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
-  String _selectedRelationship = 'Partner';
+  String _selectedRelationship = tr('Partner');
   String? _editingContactId;
   bool _showContactForm = false;
   String? _formError;
@@ -69,8 +70,8 @@ class _SosScreenState extends ConsumerState<SosScreen>
         backgroundColor: const Color(0xFF1F2429),
         content: Text(
           launched
-              ? 'Opening dialer for ${contact.name} (${contact.phone})'
-              : 'Ready to call ${contact.name}: ${contact.phone} (copied)',
+              ? tr('Opening dialer for {contactName} ({contactPhone})', {'contactName': contact.name, 'contactPhone': contact.phone})
+              : tr('Ready to call {contactName}: {contactPhone} (copied)', {'contactName': contact.name, 'contactPhone': contact.phone}),
           style: const TextStyle(color: Colors.white),
         ),
       ),
@@ -83,11 +84,11 @@ class _SosScreenState extends ConsumerState<SosScreen>
     final digits = CallLauncher.sanitize(phone).replaceAll('+', '');
 
     if (name.isEmpty) {
-      setState(() => _formError = 'Please enter your loved one\'s name.');
+      setState(() => _formError = tr('Please enter your loved one\'s name.'));
       return;
     }
     if (digits.length < 7) {
-      setState(() => _formError = 'Please enter a valid phone number.');
+      setState(() => _formError = tr('Please enter a valid phone number.'));
       return;
     }
 
@@ -108,14 +109,14 @@ class _SosScreenState extends ConsumerState<SosScreen>
       _showContactForm = false;
       _nameController.clear();
       _phoneController.clear();
-      _selectedRelationship = 'Partner';
+      _selectedRelationship = tr('Partner');
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         backgroundColor: Color(0xFF1F2429),
         content: Text(
-          'Emergency contact saved. Tap it anytime to call.',
+          tr('Emergency contact saved. Tap it anytime to call.'),
           style: TextStyle(color: Colors.white),
         ),
       ),
@@ -129,7 +130,7 @@ class _SosScreenState extends ConsumerState<SosScreen>
       _phoneController.text = contact.phone;
       _selectedRelationship = _relationships.contains(contact.relationship)
           ? contact.relationship
-          : 'Partner';
+          : tr('Partner');
       _formError = null;
       _showContactForm = true;
     });
@@ -142,7 +143,7 @@ class _SosScreenState extends ConsumerState<SosScreen>
     }
     setState(() {
       _showContactForm = true;
-      _formError = 'Save a loved one\'s number below for one-tap SOS calling.';
+      _formError = tr('Save a loved one\'s number below for one-tap SOS calling.');
     });
     if (_scrollController.hasClients) {
       _scrollController.animateTo(
@@ -185,7 +186,7 @@ class _SosScreenState extends ConsumerState<SosScreen>
                   children: [
                     Semantics(
                       button: true,
-                      label: 'Back',
+                      label: tr('Back'),
                       child: InkWell(
                         onTap: widget.onBack,
                         customBorder: const CircleBorder(),
@@ -230,7 +231,7 @@ class _SosScreenState extends ConsumerState<SosScreen>
                           size: 18,
                         ),
                         label: Text(
-                          _showContactForm ? 'Cancel' : 'Add Contact',
+                          _showContactForm ? tr('Cancel') : tr('Add Contact'),
                           style: DigiMamaTypography.caption(
                             color: DigiMamaColors.primaryTeal,
                           ).copyWith(fontWeight: FontWeight.w600),
@@ -249,7 +250,7 @@ class _SosScreenState extends ConsumerState<SosScreen>
                     children: [
                       // Hero SOS Heading
                       Text(
-                        'SOS',
+                        tr('SOS'),
                         textAlign: TextAlign.center,
                         style:
                             DigiMamaTypography.heroTitle(
@@ -263,7 +264,7 @@ class _SosScreenState extends ConsumerState<SosScreen>
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'EXPERT HELP. ANYTIME.',
+                        tr('EXPERT HELP. ANYTIME.'),
                         textAlign: TextAlign.center,
                         style:
                             DigiMamaTypography.overline(
@@ -292,8 +293,8 @@ class _SosScreenState extends ConsumerState<SosScreen>
                           child: Semantics(
                             button: true,
                             label: contacts.isNotEmpty
-                                ? 'Tap for emergency call to ${contacts.first.name}'
-                                : 'Tap for emergency',
+                                ? tr('Tap for emergency call to {firstName}', {'firstName': contacts.first.name})
+                                : tr('Tap for emergency'),
                             child: GestureDetector(
                               onTap: () => _handleEmergencyTap(contacts),
                               child: Container(
@@ -355,7 +356,7 @@ class _SosScreenState extends ConsumerState<SosScreen>
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Text(
-                                          'TAP FOR',
+                                          tr('TAP FOR'),
                                           style:
                                               DigiMamaTypography.overline(
                                                 color: Colors.white.withValues(
@@ -369,7 +370,7 @@ class _SosScreenState extends ConsumerState<SosScreen>
                                         ),
                                         const SizedBox(height: 3),
                                         Text(
-                                          'EMERGENCY',
+                                          tr('EMERGENCY'),
                                           textAlign: TextAlign.center,
                                           style:
                                               DigiMamaTypography.cardTitle(
@@ -411,7 +412,7 @@ class _SosScreenState extends ConsumerState<SosScreen>
                       // Saved Loved-One Contacts (Tap to Call)
                       if (contacts.isNotEmpty) ...[
                         Text(
-                          'SAVED EMERGENCY CONTACTS · TAP TO CALL',
+                          tr('SAVED EMERGENCY CONTACTS · TAP TO CALL'),
                           style: DigiMamaTypography.overline(
                             color: DigiMamaColors.textSecondary,
                           ).copyWith(letterSpacing: 1.2),
@@ -422,7 +423,7 @@ class _SosScreenState extends ConsumerState<SosScreen>
                             padding: const EdgeInsets.only(bottom: 10),
                             child: Semantics(
                               button: true,
-                              label: 'Call ${contact.name} at ${contact.phone}',
+                              label: tr('Call {name} at {phone}', {'name': contact.name, 'phone': contact.phone}),
                               child: InkWell(
                                 onTap: () => _callContact(contact),
                                 borderRadius: BorderRadius.circular(
@@ -538,7 +539,7 @@ class _SosScreenState extends ConsumerState<SosScreen>
                                           color: DigiMamaColors.textSubtle,
                                           size: 19,
                                         ),
-                                        tooltip: 'Edit contact',
+                                        tooltip: tr('Edit contact'),
                                       ),
                                       IconButton(
                                         onPressed: () => ref
@@ -552,7 +553,7 @@ class _SosScreenState extends ConsumerState<SosScreen>
                                           color: DigiMamaColors.textSubtle,
                                           size: 19,
                                         ),
-                                        tooltip: 'Remove contact',
+                                        tooltip: tr('Remove contact'),
                                       ),
                                     ],
                                   ),
@@ -589,15 +590,15 @@ class _SosScreenState extends ConsumerState<SosScreen>
                             children: [
                               Text(
                                 _editingContactId == null
-                                    ? 'SAVE LOVED ONE CONTACT'
-                                    : 'EDIT EMERGENCY CONTACT',
+                                    ? tr('SAVE LOVED ONE CONTACT')
+                                    : tr('EDIT EMERGENCY CONTACT'),
                                 style: DigiMamaTypography.overline(
                                   color: DigiMamaColors.urgentTitle,
                                 ),
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Add a close loved one so you can tap and call them right away.',
+                                tr('Add a close loved one so you can tap and call them right away.'),
                                 style: DigiMamaTypography.caption(
                                   color: DigiMamaColors.textSecondary,
                                 ),
@@ -610,7 +611,7 @@ class _SosScreenState extends ConsumerState<SosScreen>
                                   color: DigiMamaColors.textPrimary,
                                 ),
                                 decoration: InputDecoration(
-                                  hintText: 'Loved one\'s name (e.g. Grace)',
+                                  hintText: tr('Loved one\'s name (e.g. Grace)'),
                                   hintStyle: TextStyle(
                                     color: DigiMamaColors.textPlaceholder,
                                   ),
@@ -672,7 +673,7 @@ class _SosScreenState extends ConsumerState<SosScreen>
                                 ),
                                 decoration: InputDecoration(
                                   hintText:
-                                      'Phone number (e.g. +256 700 123 456)',
+                                      tr('Phone number (e.g. +256 700 123 456)'),
                                   hintStyle: TextStyle(
                                     color: DigiMamaColors.textPlaceholder,
                                   ),
@@ -724,8 +725,8 @@ class _SosScreenState extends ConsumerState<SosScreen>
                                   ),
                                   label: Text(
                                     _editingContactId == null
-                                        ? 'Save Emergency Contact'
-                                        : 'Update Contact',
+                                        ? tr('Save Emergency Contact')
+                                        : tr('Update Contact'),
                                   ),
                                 ),
                               ),
@@ -738,23 +739,23 @@ class _SosScreenState extends ConsumerState<SosScreen>
 
                       // Bottom 3-Column Feature Strip matching reference
                       Row(
-                        children: const [
+                        children: [
                           Expanded(
                             child: _SosFeatureBadge(
                               icon: Icons.verified_user_outlined,
-                              label: '24/7\nPROTECTION',
+                              label: tr('24/7\nPROTECTION'),
                             ),
                           ),
                           Expanded(
                             child: _SosFeatureBadge(
                               icon: Icons.call_rounded,
-                              label: 'TAP TO\nCALL',
+                              label: tr('TAP TO\nCALL'),
                             ),
                           ),
                           Expanded(
                             child: _SosFeatureBadge(
                               icon: Icons.lock_outline_rounded,
-                              label: 'PRIVATE &\nSECURE',
+                              label: tr('PRIVATE &\nSECURE'),
                             ),
                           ),
                         ],

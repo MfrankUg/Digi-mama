@@ -6,6 +6,7 @@ import '../../core/theme/digimama_typography.dart';
 import '../../shared/providers/app_providers.dart';
 import 'asha_controller.dart';
 import 'asha_engine.dart';
+import '../../core/localization/tr.dart';
 
 /// Compact contextual Asha companion card that appears across features so
 /// Asha feels present throughout the app, not confined to one chat tab.
@@ -41,7 +42,7 @@ class AshaContextBanner extends ConsumerWidget {
 
     return Semantics(
       button: true,
-      label: 'Ask Asha: $message',
+      label: tr('Ask Asha: {message}', {'message': message}),
       child: InkWell(
         onTap: onOpenAsha,
         borderRadius: BorderRadius.circular(DigiMamaRadii.milestoneCard),
@@ -62,7 +63,7 @@ class AshaContextBanner extends ConsumerWidget {
                 width: 78,
                 height: 78,
                 fit: BoxFit.contain,
-                semanticLabel: 'Asha avatar',
+                semanticLabel: tr('Asha avatar'),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -70,7 +71,7 @@ class AshaContextBanner extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'ASHA CHECK-IN',
+                      tr('ASHA CHECK-IN'),
                       style: DigiMamaTypography.overline(
                         color: DigiMamaColors.butterHeadingAccent,
                       ).copyWith(fontSize: 10.5),

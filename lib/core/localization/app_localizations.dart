@@ -608,4 +608,222 @@ class AppStrings {
         AppLanguage.lg => 'Ebipya bya $name',
         AppLanguage.sw => 'Taarifa za $name',
       };
+
+  // Pregnancy week & due date (chosen on the home screen)
+  String get howFarAlongTitle => switch (language) {
+    AppLanguage.en => 'How far along are you?',
+    AppLanguage.lg => 'Olubuto lwo lwa wiiki mmeka?',
+    AppLanguage.sw => 'Una mimba ya wiki ngapi?',
+  };
+
+  String get howFarAlongPrompt => switch (language) {
+    AppLanguage.en =>
+      'Tell Asha so she can estimate when your baby will arrive',
+    AppLanguage.lg => 'Buulira Asha akubalirire omwana wo lw\'anajja',
+    AppLanguage.sw => 'Mwambie Asha akadirie mtoto wako atazaliwa lini',
+  };
+
+  String dueAround(String date) => switch (language) {
+    AppLanguage.en => 'Due around $date',
+    AppLanguage.lg => 'Ojja kuzaala nga $date',
+    AppLanguage.sw => 'Utajifungua karibu $date',
+  };
+
+  String get changeLabel => switch (language) {
+    AppLanguage.en => 'Change',
+    AppLanguage.lg => 'Kyusa',
+    AppLanguage.sw => 'Badilisha',
+  };
+
+  String get saveLabel => switch (language) {
+    AppLanguage.en => 'Save',
+    AppLanguage.lg => 'Tereka',
+    AppLanguage.sw => 'Hifadhi',
+  };
+
+  String get thisWeekLabel => switch (language) {
+    AppLanguage.en => 'This week',
+    AppLanguage.lg => 'Wiiki eno',
+    AppLanguage.sw => 'Wiki hii',
+  };
+
+  String get seeAll => switch (language) {
+    AppLanguage.en => 'See all',
+    AppLanguage.lg => 'Laba byonna',
+    AppLanguage.sw => 'Ona zote',
+  };
+
+  String get optionWeeksPregnant => switch (language) {
+    AppLanguage.en => 'Weeks',
+    AppLanguage.lg => 'Wiiki',
+    AppLanguage.sw => 'Wiki',
+  };
+
+  String get estimateNote => switch (language) {
+    AppLanguage.en =>
+      'This is an estimate. A scan at your health facility can confirm it.',
+    AppLanguage.lg =>
+      'Kino kiteeberezo. Sikaani ku ddwaliro esobola okukikakasa.',
+    AppLanguage.sw =>
+      'Haya ni makadirio. Skani kwenye kituo cha afya inaweza kuthibitisha.',
+  };
+
+  String get optionMonthsPregnant => switch (language) {
+    AppLanguage.en => 'Months',
+    AppLanguage.lg => 'Emyezi',
+    AppLanguage.sw => 'Miezi',
+  };
+
+  String weeksCount(int n) => switch (language) {
+    AppLanguage.en => n == 1 ? '1 week' : '$n weeks',
+    AppLanguage.lg => 'Wiiki $n',
+    AppLanguage.sw => 'Wiki $n',
+  };
+
+  String monthsCount(int n) => switch (language) {
+    AppLanguage.en => n == 1 ? '1 month' : '$n months',
+    AppLanguage.lg => n == 1 ? 'Omwezi 1' : 'Emyezi $n',
+    AppLanguage.sw => n == 1 ? 'Mwezi 1' : 'Miezi $n',
+  };
+
+  String get pregnantLabel => switch (language) {
+    AppLanguage.en => 'pregnant',
+    AppLanguage.lg => 'olubuto',
+    AppLanguage.sw => 'mjamzito',
+  };
+
+  String get savedWeekTitle => switch (language) {
+    AppLanguage.en => 'Saved! Asha will follow your pregnancy week by week.',
+    AppLanguage.lg =>
+      'Kitereddwa! Asha ajja kugoberera olubuto lwo buli wiiki.',
+    AppLanguage.sw => 'Imehifadhiwa! Asha atafuatilia ujauzito wako kila wiki.',
+  };
+
+  String get seeWhatToDo => switch (language) {
+    AppLanguage.en => 'See what to do & eat this week',
+    AppLanguage.lg => 'Laba by\'okola n\'by\'olya wiiki eno',
+    AppLanguage.sw => 'Ona cha kufanya na kula wiki hii',
+  };
+
+  String get backToHome => switch (language) {
+    AppLanguage.en => 'Back to home',
+    AppLanguage.lg => 'Ddayo awaka',
+    AppLanguage.sw => 'Rudi nyumbani',
+  };
+
+  String get whatToDo => switch (language) {
+    AppLanguage.en => 'What to do',
+    AppLanguage.lg => 'By\'okola',
+    AppLanguage.sw => 'Cha kufanya',
+  };
+
+  String get whatToEat => switch (language) {
+    AppLanguage.en => 'What to eat',
+    AppLanguage.lg => 'By\'olya',
+    AppLanguage.sw => 'Cha kula',
+  };
+
+  String get imPregnant => switch (language) {
+    AppLanguage.en => 'I\'m pregnant',
+    AppLanguage.lg => 'Ndi lubuto',
+    AppLanguage.sw => 'Nina mimba',
+  };
+
+  String get babyIsBorn => switch (language) {
+    AppLanguage.en => 'My baby is born',
+    AppLanguage.lg => 'Omwana azaaliddwa',
+    AppLanguage.sw => 'Mtoto amezaliwa',
+  };
+
+  String get howOldIsBaby => switch (language) {
+    AppLanguage.en => 'How old is your baby?',
+    AppLanguage.lg => 'Omwana wo awezezza bbanga ki?',
+    AppLanguage.sw => 'Mtoto wako ana umri gani?',
+  };
+
+  String get oldLabel => switch (language) {
+    AppLanguage.en => 'old',
+    AppLanguage.lg => 'obukulu',
+    AppLanguage.sw => 'umri',
+  };
+
+  String get babyBirthdayLabel => switch (language) {
+    AppLanguage.en => 'Baby\'s birthday (about)',
+    AppLanguage.lg => 'Olunaku omwana lwe yazaalibwa (nga)',
+    AppLanguage.sw => 'Siku ya kuzaliwa ya mtoto (takriban)',
+  };
+
+  String babyAge(int weeks) => switch (language) {
+    AppLanguage.en => weeks < 1
+        ? 'Baby is under 1 week old'
+        : 'Baby is ${weeks == 1 ? '1 week' : '$weeks weeks'} old',
+    AppLanguage.lg => 'Omwana wa wiiki $weeks',
+    AppLanguage.sw => 'Mtoto ana wiki $weeks',
+  };
+
+  String get firstYearNote => switch (language) {
+    AppLanguage.en => 'Asha guides you until your baby\'s first birthday',
+    AppLanguage.lg => 'Asha akulung\'amya okutuusa omwana lw\'aweza omwaka',
+    AppLanguage.sw => 'Asha atakuongoza hadi mtoto atimize mwaka mmoja',
+  };
+
+  String get savedBabyTitle => switch (language) {
+    AppLanguage.en => 'Saved! Asha will follow you and your baby week by week.',
+    AppLanguage.lg => 'Kitereddwa! Asha ajja kubagoberera ggwe n\'omwana buli wiiki.',
+    AppLanguage.sw => 'Imehifadhiwa! Asha atakufuatilia wewe na mtoto kila wiki.',
+  };
+
+  String get homeTitlePostpartum => switch (language) {
+    AppLanguage.en => 'Your recovery\n& baby',
+    AppLanguage.lg => 'Okuwona kwo\nn\'omwana',
+    AppLanguage.sw => 'Kupona kwako\nna mtoto',
+  };
+
+  String get homeTitleBabyCare => switch (language) {
+    AppLanguage.en => 'Your baby\'s\nfirst year',
+    AppLanguage.lg => 'Omwaka ogusooka\ngw\'omwana',
+    AppLanguage.sw => 'Mwaka wa kwanza\nwa mtoto',
+  };
+
+  String get homeTitleHealth => switch (language) {
+    AppLanguage.en => 'Your health\nguide',
+    AppLanguage.lg => 'Obulamu\nbwo',
+    AppLanguage.sw => 'Mwongozo wa\nafya yako',
+  };
+
+  String get babyLabel => switch (language) {
+    AppLanguage.en => 'Baby',
+    AppLanguage.lg => 'Omwana',
+    AppLanguage.sw => 'Mtoto',
+  };
+
+  String get weeksOld => switch (language) {
+    AppLanguage.en => 'weeks old',
+    AppLanguage.lg => 'wiiki',
+    AppLanguage.sw => 'wiki',
+  };
+
+  String get nextCheckLabel => switch (language) {
+    AppLanguage.en => 'Next check',
+    AppLanguage.lg => 'Okukeberwa',
+    AppLanguage.sw => 'Ukaguzi ujao',
+  };
+
+  String get inDaysLabel => switch (language) {
+    AppLanguage.en => 'in days',
+    AppLanguage.lg => 'mu nnaku',
+    AppLanguage.sw => 'kwa siku',
+  };
+
+  String get healthBarTitle => switch (language) {
+    AppLanguage.en => 'Pregnant or have a baby?',
+    AppLanguage.lg => 'Oli lubuto oba olina omwana?',
+    AppLanguage.sw => 'Una mimba au una mtoto?',
+  };
+
+  String get healthBarSubtitle => switch (language) {
+    AppLanguage.en => 'Tell Asha to get week-by-week guidance',
+    AppLanguage.lg => 'Buulira Asha akulung\'amye buli wiiki',
+    AppLanguage.sw => 'Mwambie Asha upate mwongozo kila wiki',
+  };
 }

@@ -7,6 +7,7 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'antenatal_reminder_planner.dart';
+import '../localization/tr.dart';
 
 class ScheduledReminderPlan {
   const ScheduledReminderPlan({
@@ -60,7 +61,7 @@ class LocalReminderService {
       final local = await FlutterTimezone.getLocalTimezone();
       tz.setLocalLocation(tz.getLocation(local.identifier));
       await _plugin.initialize(
-        settings: const InitializationSettings(
+        settings: InitializationSettings(
           android: AndroidInitializationSettings('@mipmap/ic_launcher'),
         ),
       );
@@ -85,14 +86,14 @@ class LocalReminderService {
   NotificationDetails _details(ScheduledReminderPlan plan) {
     final (name, description) = switch (plan.channelId) {
       'digimama_appointments' => (
-        'Antenatal visits',
-        'Reminders before your antenatal visits',
+        tr('Antenatal visits'),
+        tr('Reminders before your antenatal visits'),
       ),
       'digimama_tips' => (
-        'Pregnancy week tips',
-        'Antenatal suggestions for your pregnancy week',
+        tr('Pregnancy week tips'),
+        tr('Antenatal suggestions for your pregnancy week'),
       ),
-      _ => ('Daily care', 'Iron, water and baby movement reminders'),
+      _ => (tr('Daily care'), tr('Iron, water and baby movement reminders')),
     };
     return NotificationDetails(
       android: AndroidNotificationDetails(
@@ -122,9 +123,9 @@ class LocalReminderService {
         : current.add(const Duration(hours: 1));
     return ScheduledReminderPlan(
       id: id,
-      title: 'Upcoming Visit: $appointmentTitle',
+      title: tr('Upcoming Visit: {appointmentTitle}', {'appointmentTitle': appointmentTitle}),
       body:
-          'At $facility. Tap to review your midwife questions & transport plan.',
+          tr('At {facility}. Tap to review your midwife questions & transport plan.', {'facility': facility}),
       scheduledAt: fireAt,
       channelId: 'digimama_appointments',
     );
