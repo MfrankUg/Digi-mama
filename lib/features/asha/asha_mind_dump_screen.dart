@@ -9,6 +9,7 @@ import '../../shared/providers/app_providers.dart';
 import 'asha_controller.dart';
 import 'asha_engine.dart';
 import 'asha_mascot.dart';
+import '../../core/localization/tr.dart';
 
 enum _MindDumpPhase { input, nextStep, doingNow, celebrated }
 
@@ -42,11 +43,11 @@ class _AshaMindDumpScreenState extends ConsumerState<AshaMindDumpScreen> {
   int _remainingSeconds = 180;
   bool _halfwayCheckedIn = false;
 
-  static const _starters = <(String, IconData)>[
-    ('Feeling tired today', Icons.bedtime_outlined),
-    ('Clinic visit prep', Icons.event_note_rounded),
-    ('What to eat today', Icons.restaurant_outlined),
-    ('A lot on my mind', Icons.spa_outlined),
+  static List<(String, IconData)> get _starters => <(String, IconData)>[
+    (tr('Feeling tired today'), Icons.bedtime_outlined),
+    (tr('Clinic visit prep'), Icons.event_note_rounded),
+    (tr('What to eat today'), Icons.restaurant_outlined),
+    (tr('A lot on my mind'), Icons.spa_outlined),
   ];
 
   @override
@@ -174,16 +175,16 @@ class _AshaMindDumpScreenState extends ConsumerState<AshaMindDumpScreen> {
                         widget.onBack();
                       }
                     },
-                    semanticLabel: 'Back',
+                    semanticLabel: tr('Back'),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       switch (_phase) {
-                        _MindDumpPhase.input => 'Tell Asha Everything',
-                        _MindDumpPhase.nextStep => 'One Gentle Next Step',
-                        _MindDumpPhase.doingNow => 'Sitting With Asha',
-                        _MindDumpPhase.celebrated => 'Well Done, Mama',
+                        _MindDumpPhase.input => tr('Tell Asha Everything'),
+                        _MindDumpPhase.nextStep => tr('One Gentle Next Step'),
+                        _MindDumpPhase.doingNow => tr('Sitting With Asha'),
+                        _MindDumpPhase.celebrated => tr('Well Done, Mama'),
                       },
                       style: DigiMamaTypography.cardTitle(),
                       maxLines: 1,
@@ -232,13 +233,13 @@ class _AshaMindDumpScreenState extends ConsumerState<AshaMindDumpScreen> {
         ),
         const SizedBox(height: 14),
         Text(
-          'Messy is fine. Unload what is on your mind.',
+          tr('Messy is fine. Unload what is on your mind.'),
           textAlign: TextAlign.center,
           style: DigiMamaTypography.cardTitle().copyWith(fontSize: 19),
         ),
         const SizedBox(height: 6),
         Text(
-          'Asha will hand back just one calm next step.',
+          tr('Asha will hand back just one calm next step.'),
           textAlign: TextAlign.center,
           style: DigiMamaTypography.caption(color: DigiMamaColors.textSecondary),
         ),
@@ -295,9 +296,9 @@ class _AshaMindDumpScreenState extends ConsumerState<AshaMindDumpScreen> {
             controller: _inputController,
             maxLines: 4,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               hintText:
-                  'e.g. My back feels tired, I still need to prepare for my clinic visit, and I forgot to drink water...',
+                  tr('e.g. My back feels tired, I still need to prepare for my clinic visit, and I forgot to drink water...'),
               border: InputBorder.none,
               filled: false,
             ),
@@ -310,7 +311,7 @@ class _AshaMindDumpScreenState extends ConsumerState<AshaMindDumpScreen> {
           child: ElevatedButton.icon(
             onPressed: _handToAsha,
             icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-            label: const Text('Hand it to Asha'),
+            label: Text(tr('Hand it to Asha')),
           ),
         ),
       ],
@@ -372,7 +373,7 @@ class _AshaMindDumpScreenState extends ConsumerState<AshaMindDumpScreen> {
                   borderRadius: BorderRadius.circular(DigiMamaRadii.pill),
                 ),
                 child: Text(
-                  res.isUrgent ? 'URGENT CARE STEP' : 'DO NOW · ${res.suggestedMinutes} MIN',
+                  res.isUrgent ? tr('URGENT CARE STEP') : 'DO NOW · ${res.suggestedMinutes} MIN',
                   style: DigiMamaTypography.overline(color: Colors.white)
                       .copyWith(fontSize: 10.5),
                 ),
@@ -405,7 +406,7 @@ class _AshaMindDumpScreenState extends ConsumerState<AshaMindDumpScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'WHAT CAN WAIT',
+                tr('WHAT CAN WAIT'),
                 style: DigiMamaTypography.overline(),
               ),
               const SizedBox(height: 8),
@@ -447,7 +448,7 @@ class _AshaMindDumpScreenState extends ConsumerState<AshaMindDumpScreen> {
                 backgroundColor: DigiMamaColors.urgentTitle,
               ),
               icon: const Icon(Icons.local_hospital_rounded, size: 18),
-              label: const Text('Open Verified Care Now'),
+              label: Text(tr('Open Verified Care Now')),
             ),
           )
         else
@@ -456,7 +457,7 @@ class _AshaMindDumpScreenState extends ConsumerState<AshaMindDumpScreen> {
             child: ElevatedButton.icon(
               onPressed: _startSittingWithAsha,
               icon: const Icon(Icons.play_arrow_rounded, size: 22),
-              label: const Text('Do this with Asha'),
+              label: Text(tr('Do this with Asha')),
             ),
           ),
 
@@ -469,8 +470,8 @@ class _AshaMindDumpScreenState extends ConsumerState<AshaMindDumpScreen> {
           ),
           label: Text(
             _savedToNotebook
-                ? 'Saved to Asha\'s Notebook'
-                : 'Save note to Asha\'s Notebook',
+                ? tr('Saved to Asha\'s Notebook')
+                : tr('Save note to Asha\'s Notebook'),
           ),
           style: OutlinedButton.styleFrom(
             minimumSize: const Size(double.infinity, 48),
@@ -528,8 +529,8 @@ class _AshaMindDumpScreenState extends ConsumerState<AshaMindDumpScreen> {
             const SizedBox(height: 8),
             Text(
               _halfwayCheckedIn
-                  ? 'You are halfway there, Mama. Slow, steady breaths.'
-                  : 'I am sitting right here with you. No rush at all.',
+                  ? tr('You are halfway there, Mama. Slow, steady breaths.')
+                  : tr('I am sitting right here with you. No rush at all.'),
               textAlign: TextAlign.center,
               style: DigiMamaTypography.body(color: DigiMamaColors.textSecondary),
             ),
@@ -540,7 +541,7 @@ class _AshaMindDumpScreenState extends ConsumerState<AshaMindDumpScreen> {
               child: ElevatedButton.icon(
                 onPressed: _completeFocusSession,
                 icon: const Icon(Icons.check_rounded, size: 20),
-                label: const Text('I did it'),
+                label: Text(tr('I did it')),
               ),
             ),
           ],
@@ -561,13 +562,13 @@ class _AshaMindDumpScreenState extends ConsumerState<AshaMindDumpScreen> {
             AshaMascot(controller: _ashaController, size: 224),
             const SizedBox(height: 16),
             Text(
-              'Proud of you, ${profile.preferredName}!',
+              tr('Proud of you, {preferredName}!', {'preferredName': profile.preferredName}),
               textAlign: TextAlign.center,
               style: DigiMamaTypography.heroTitle(),
             ),
             const SizedBox(height: 8),
             Text(
-              'Small, calm moments of care add up every day for you and your baby.',
+              tr('Small, calm moments of care add up every day for you and your baby.'),
               textAlign: TextAlign.center,
               style: DigiMamaTypography.body(color: DigiMamaColors.textSecondary),
             ),
@@ -577,7 +578,7 @@ class _AshaMindDumpScreenState extends ConsumerState<AshaMindDumpScreen> {
               height: 54,
               child: ElevatedButton(
                 onPressed: widget.onBack,
-                child: const Text('Back to Home'),
+                child: Text(tr('Back to Home')),
               ),
             ),
           ],

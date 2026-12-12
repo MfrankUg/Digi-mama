@@ -8,6 +8,7 @@ import '../../shared/data/digimama_content.dart';
 import '../../shared/providers/app_providers.dart';
 import '../asha/asha_controller.dart';
 import '../asha/asha_mascot.dart';
+import '../../core/localization/tr.dart';
 
 /// Duolingo-inspired maternal learning map & interactive offline lesson player.
 /// Positive reinforcement only — zero guilt or streak-loss penalties.
@@ -59,7 +60,7 @@ class LearningScreen extends ConsumerWidget {
                     DigiMamaCircleIconButton(
                       icon: const Icon(Icons.chevron_left_rounded, size: 22),
                       onTap: onBack!,
-                      semanticLabel: 'Back',
+                      semanticLabel: tr('Back'),
                       size: 48,
                     )
                   else
@@ -90,7 +91,7 @@ class LearningScreen extends ConsumerWidget {
                           width: 66,
                           height: 66,
                           fit: BoxFit.contain,
-                          semanticLabel: 'Asha learning guide',
+                          semanticLabel: tr('Asha learning guide'),
                         ),
                         const SizedBox(width: 14),
                         Expanded(
@@ -98,14 +99,14 @@ class LearningScreen extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Learn at your own pace',
+                                tr('Learn at your own pace'),
                                 style: DigiMamaTypography.cardTitle(
                                   color: Colors.white,
                                 ),
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                '${completed.length} of ${lessons.length} offline sessions completed',
+                                tr('{completedLength} of {lessonsLength} offline sessions completed', {'completedLength': completed.length, 'lessonsLength': lessons.length}),
                                 style: DigiMamaTypography.caption(
                                   color: Colors.white.withValues(alpha: 0.92),
                                 ),
@@ -220,7 +221,7 @@ class LearningScreen extends ConsumerWidget {
                                                     BorderRadius.circular(99),
                                               ),
                                               child: Text(
-                                                'NEXT',
+                                                tr('NEXT'),
                                                 style:
                                                     DigiMamaTypography.overline()
                                                         .copyWith(fontSize: 9.5),
@@ -238,7 +239,7 @@ class LearningScreen extends ConsumerWidget {
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        '${lesson.durationLabel} · Offline audio & quiz',
+                                        tr('{durationLabel} · Offline audio & quiz', {'durationLabel': lesson.durationLabel}),
                                         style: DigiMamaTypography.caption(),
                                       ),
                                     ],
@@ -317,7 +318,7 @@ class _LessonPlayerScreenState extends ConsumerState<_LessonPlayerScreen> {
                   DigiMamaCircleIconButton(
                     icon: const Icon(Icons.close_rounded, size: 20),
                     onTap: () => Navigator.of(context).pop(),
-                    semanticLabel: 'Close lesson',
+                    semanticLabel: tr('Close lesson'),
                     size: 46,
                   ),
                   const SizedBox(width: 12),
@@ -397,7 +398,7 @@ class _LessonPlayerScreenState extends ConsumerState<_LessonPlayerScreen> {
                                     );
                               },
                               icon: const Icon(Icons.volume_up_outlined, size: 18),
-                              label: const Text('Listen aloud'),
+                              label: Text(tr('Listen aloud')),
                               style: OutlinedButton.styleFrom(
                                 shape: const StadiumBorder(),
                                 foregroundColor: DigiMamaColors.primaryTeal,
@@ -407,7 +408,7 @@ class _LessonPlayerScreenState extends ConsumerState<_LessonPlayerScreen> {
                         ),
                       ),
                     ] else if (isQuiz) ...[
-                      Text('QUICK CHECK-IN', style: DigiMamaTypography.overline()),
+                      Text(tr('QUICK CHECK-IN'), style: DigiMamaTypography.overline()),
                       const SizedBox(height: 6),
                       Text(
                         lesson.activity.question,
@@ -488,7 +489,7 @@ class _LessonPlayerScreenState extends ConsumerState<_LessonPlayerScreen> {
                         child: Column(
                           children: [
                             Text(
-                              'Well done, Mama!',
+                              tr('Well done, Mama!'),
                               style: DigiMamaTypography.sectionTitle(),
                             ),
                             const SizedBox(height: 8),
@@ -528,10 +529,10 @@ class _LessonPlayerScreenState extends ConsumerState<_LessonPlayerScreen> {
                         },
                   child: Text(
                     isSummary
-                        ? 'Complete Session'
+                        ? tr('Complete Session')
                         : isQuiz
-                            ? 'See Summary'
-                            : 'Next',
+                            ? tr('See Summary')
+                            : tr('Next'),
                   ),
                 ),
               ),

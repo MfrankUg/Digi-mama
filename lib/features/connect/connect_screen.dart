@@ -8,6 +8,7 @@ import '../../core/theme/digimama_typography.dart';
 import '../../shared/providers/app_providers.dart';
 import 'connect_models.dart';
 import 'connect_provider.dart';
+import '../../core/localization/tr.dart';
 
 /// X-inspired Connect screen with centered DigiMama logo and two clean tabs:
 /// 1. Community — Maternal peer forum where mothers share & support each other (+ FAB to post)
@@ -31,6 +32,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
   final Set<String> _bookmarkedPostIds = {};
   final Set<String> _repostedPostIds = {};
 
+  // Topic ids stay English; labels are translated where shown.
   static const _topics = ['All', 'Pregnancy', 'Nutrition', 'Clinic Tips', 'Support'];
   static const _postTopics = ['Pregnancy', 'Nutrition', 'Clinic Tips', 'Support'];
 
@@ -68,10 +70,10 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('New Community Post', style: DigiMamaTypography.cardTitle()),
+                Text(tr('New Community Post'), style: DigiMamaTypography.cardTitle()),
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: const Text('Cancel'),
+                  child: Text(tr('Cancel')),
                 ),
               ],
             ),
@@ -82,7 +84,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
               children: _postTopics.map((t) {
                 final selected = topic == t;
                 return ChoiceChip(
-                  label: Text(t),
+                  label: Text(tr(t)),
                   selected: selected,
                   onSelected: (_) => setSheetState(() => topic = t),
                   selectedColor: DigiMamaColors.charcoal,
@@ -101,8 +103,8 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
               controller: textCtrl,
               maxLines: 4,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                hintText: 'Share a question, tip, or update with other mamas...',
+              decoration: InputDecoration(
+                hintText: tr('Share a question, tip, or update with other mamas...'),
               ),
             ),
             const SizedBox(height: 8),
@@ -112,7 +114,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
               onChanged: (v) => setSheetState(() => anonymous = v),
               activeColor: DigiMamaColors.primaryTeal,
               title: Text(
-                'Post anonymously',
+                tr('Post anonymously'),
                 style: DigiMamaTypography.bodyMedium(),
               ),
             ),
@@ -132,7 +134,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
                     );
                 Navigator.of(ctx).pop();
               },
-              child: const Text('Post to Community'),
+              child: Text(tr('Post to Community')),
             ),
           ],
         ),
@@ -158,11 +160,11 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Replies (${livePost.replies.length})',
+                  Text(tr('Replies ({count})', {'count': livePost.replies.length}),
                       style: DigiMamaTypography.cardTitle()),
                   TextButton(
                     onPressed: () => Navigator.of(ctx).pop(),
-                    child: const Text('Close'),
+                    child: Text(tr('Close')),
                   ),
                 ],
               ),
@@ -180,7 +182,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   child: Text(
-                    'No replies yet. Be the first to encourage this mama.',
+                    tr('No replies yet. Be the first to encourage this mama.'),
                     textAlign: TextAlign.center,
                     style: DigiMamaTypography.caption(),
                   ),
@@ -241,8 +243,8 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
                     child: TextField(
                       controller: replyCtrl,
                       textCapitalization: TextCapitalization.sentences,
-                      decoration: const InputDecoration(
-                        hintText: 'Write a supportive reply...',
+                      decoration: InputDecoration(
+                        hintText: tr('Write a supportive reply...'),
                       ),
                     ),
                   ),
@@ -277,7 +279,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
   void _openLogSavingsSheet() {
     final amountCtrl = TextEditingController();
     final noteCtrl = TextEditingController();
-    String channel = 'Mobile Money';
+    String channel = tr('Mobile Money');
     String? errorText;
 
     showDigiMamaSheet(
@@ -290,10 +292,10 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Log Maternal Savings', style: DigiMamaTypography.cardTitle()),
+                Text(tr('Log Maternal Savings'), style: DigiMamaTypography.cardTitle()),
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: const Text('Cancel'),
+                  child: Text(tr('Cancel')),
                 ),
               ],
             ),
@@ -302,7 +304,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
               controller: amountCtrl,
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
-                hintText: 'Amount in UGX (e.g. 25000)',
+                hintText: tr('Amount in UGX (e.g. 25000)'),
                 prefixIcon: const Icon(Icons.savings_outlined),
                 errorText: errorText,
               ),
@@ -311,15 +313,15 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
             TextField(
               controller: noteCtrl,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                hintText: 'Note (e.g. Delivery bag or clinic visit)',
+              decoration: InputDecoration(
+                hintText: tr('Note (e.g. Delivery bag or clinic visit)'),
                 prefixIcon: Icon(Icons.edit_note_rounded),
               ),
             ),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
-              children: ['Mobile Money', 'Cash Box', 'SACCO'].map((c) {
+              children: [tr('Mobile Money'), tr('Cash Box'), tr('SACCO')].map((c) {
                 final selected = channel == c;
                 return ChoiceChip(
                   label: Text(c),
@@ -344,7 +346,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
                 final parsed = int.tryParse(cleaned) ?? 0;
                 if (parsed <= 0) {
                   setSheetState(
-                    () => errorText = 'Please enter a valid amount in UGX.',
+                    () => errorText = tr('Please enter a valid amount in UGX.'),
                   );
                   return;
                 }
@@ -355,7 +357,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
                     );
                 Navigator.of(ctx).pop();
               },
-              child: const Text('Save Deposit'),
+              child: Text(tr('Save Deposit')),
             ),
           ],
         ),
@@ -387,7 +389,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
               children: [
                 Expanded(
                   child: Text(
-                    'Apply for Medical Health Policy',
+                    tr('Apply for Medical Health Policy'),
                     style: DigiMamaTypography.cardTitle(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -395,13 +397,13 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
                 ),
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: const Text('Close'),
+                  child: Text(tr('Close')),
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
-              'Select a maternal cover plan',
+              tr('Select a maternal cover plan'),
               style: DigiMamaTypography.caption(
                 color: DigiMamaColors.textSecondary,
               ).copyWith(fontWeight: FontWeight.w600),
@@ -432,8 +434,8 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
             TextField(
               controller: nameCtrl,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                hintText: 'Full name',
+              decoration: InputDecoration(
+                hintText: tr('Full name'),
                 prefixIcon: Icon(Icons.person_outline_rounded),
               ),
             ),
@@ -441,8 +443,8 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
             TextField(
               controller: phoneCtrl,
               keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(
-                hintText: 'Phone number (+256 ...)',
+              decoration: InputDecoration(
+                hintText: tr('Phone number (+256 ...)'),
                 prefixIcon: Icon(Icons.phone_outlined),
               ),
             ),
@@ -450,8 +452,8 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
             TextField(
               controller: districtCtrl,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                hintText: 'District / Town',
+              decoration: InputDecoration(
+                hintText: tr('District / Town'),
                 prefixIcon: Icon(Icons.location_on_outlined),
               ),
             ),
@@ -462,7 +464,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
               activeColor: DigiMamaColors.primaryTeal,
               onChanged: (v) => setSheetState(() => consent = v ?? false),
               title: Text(
-                'Save my application privately for partner insurer follow-up.',
+                tr('Save my application privately for partner insurer follow-up.'),
                 style: DigiMamaTypography.caption(),
               ),
             ),
@@ -483,7 +485,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
                     !consent) {
                   setSheetState(() {
                     formError =
-                        'Please enter your name, valid phone number, and confirm consent.';
+                        tr('Please enter your name, valid phone number, and confirm consent.');
                   });
                   return;
                 }
@@ -498,14 +500,14 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
                 if (ctx.mounted) Navigator.of(ctx).pop();
                 if (!mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
+                  SnackBar(
                     content: Text(
-                      'Policy application saved offline and queued for partner insurer review.',
+                      tr('Policy application saved offline and queued for partner insurer review.'),
                     ),
                   ),
                 );
               },
-              child: const Text('Submit Policy Application'),
+              child: Text(tr('Submit Policy Application')),
             ),
           ],
         ),
@@ -543,7 +545,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
                         width: 38,
                         height: 38,
                         fit: BoxFit.contain,
-                        semanticLabel: 'DigiMama logo',
+                        semanticLabel: tr('DigiMama logo'),
                       ),
                     ),
                   ),
@@ -660,7 +662,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
                       ),
                       child: Center(
                         child: Text(
-                          topic,
+                          tr(topic),
                           style: DigiMamaTypography.caption(
                             color: selected
                                 ? Colors.white
@@ -910,9 +912,9 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
                             icon: Icons.share_outlined,
                             onTap: () {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Post link copied to share.'),
-                                  duration: Duration(seconds: 2),
+                                SnackBar(
+                                  content: Text(tr('Post link copied to share.')),
+                                  duration: const Duration(seconds: 2),
                                 ),
                               );
                             },
@@ -971,15 +973,15 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Maternal Health Insurance',
+                          tr('Maternal Health Insurance'),
                           style: DigiMamaTypography.cardTitle(
                             color: Colors.white,
                           ).copyWith(fontSize: 17),
                         ),
                         Text(
                           applications.isEmpty
-                              ? 'Protect antenatal, delivery & newborn care'
-                              : 'Application saved (${applications.first.planName})',
+                              ? tr('Protect antenatal, delivery & newborn care')
+                              : tr('Application saved ({planName})', {'planName': applications.first.planName}),
                           style: DigiMamaTypography.caption(
                             color: Colors.white.withValues(alpha: 0.92),
                           ),
@@ -1000,7 +1002,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
                     foregroundColor: Colors.white,
                   ),
                   icon: const Icon(Icons.assignment_outlined, size: 18),
-                  label: const Text('Apply for Medical Health Policy'),
+                  label: Text(tr('Apply for Medical Health Policy')),
                 ),
               ),
             ],
@@ -1045,7 +1047,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Maternal Savings Tracker',
+                                tr('Maternal Savings Tracker'),
                                 style: DigiMamaTypography.bodyMedium()
                                     .copyWith(fontWeight: FontWeight.w700),
                                 maxLines: 1,
@@ -1132,7 +1134,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
                 child: OutlinedButton.icon(
                   onPressed: _openLogSavingsSheet,
                   icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text('Log Savings Deposit'),
+                  label: Text(tr('Log Savings Deposit')),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(48, 46),
                     shape: const StadiumBorder(),
@@ -1149,7 +1151,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
 
         // 3. Medical Health Policy Plans Section
         Text(
-          'MEDICAL HEALTH POLICIES',
+          tr('MEDICAL HEALTH POLICIES'),
           style: DigiMamaTypography.overline(),
         ),
         const SizedBox(height: 10),
@@ -1229,7 +1231,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
                       onPressed: () => _openPolicyApplicationSheet(
                         preselectedPlan: plan.name,
                       ),
-                      child: Text('Apply for ${plan.name}'),
+                      child: Text(tr('Apply for {planName}', {'planName': plan.name})),
                     ),
                   ),
                 ],
@@ -1255,7 +1257,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen>
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Saved locally: ${applications.first.planName} for ${applications.first.fullName}. Pending partner insurer review when connected.',
+                    tr('Saved locally: {planName} for {fullName}. Pending partner insurer review when connected.', {'planName': applications.first.planName, 'fullName': applications.first.fullName}),
                     style: DigiMamaTypography.caption(
                       color: DigiMamaColors.deepTeal,
                     ),

@@ -6,6 +6,7 @@ import '../../core/theme/digimama_theme.dart';
 import '../../core/theme/digimama_typography.dart';
 import '../../core/voice/voice_engine.dart';
 import '../../shared/providers/app_providers.dart';
+import '../../core/localization/tr.dart';
 
 /// Transparent Offline Voice & Language Pack Manager for English, Luganda, Swahili.
 class VoicePacksScreen extends ConsumerWidget {
@@ -33,10 +34,10 @@ class VoicePacksScreen extends ConsumerWidget {
                   DigiMamaCircleIconButton(
                     icon: const Icon(Icons.chevron_left_rounded, size: 22),
                     onTap: onBack,
-                    semanticLabel: 'Back',
+                    semanticLabel: tr('Back'),
                     size: 48,
                   ),
-                  Text('Offline Voice Packs', style: DigiMamaTypography.subtitle()),
+                  Text(tr('Offline Voice Packs'), style: DigiMamaTypography.subtitle()),
                   const SizedBox(width: 48),
                 ],
               ),
@@ -46,7 +47,7 @@ class VoicePacksScreen extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
                 children: [
                   Text(
-                    'Core English, Luganda, and Swahili UI & health guides are already built in offline. Optional voice packs add speech recognition and audio guidance while keeping the base app small.',
+                    tr('Core English, Luganda, and Swahili UI & health guides are already built in offline. Optional voice packs add speech recognition and audio guidance while keeping the base app small.'),
                     style: DigiMamaTypography.body(
                       color: DigiMamaColors.textSecondary,
                     ),
@@ -104,11 +105,11 @@ class VoicePacksScreen extends ConsumerWidget {
                             ],
                           ),
                           const SizedBox(height: 8),
-                          _metaRow('STT', pack.sttStrategy),
-                          _metaRow('TTS', pack.ttsStrategy),
-                          _metaRow('Source', '${pack.source} (${pack.license})'),
-                          _metaRow('Format', '${pack.modelFormat} · v${pack.version}'),
-                          _metaRow('Limitations', pack.qualityLimitations),
+                          _metaRow(tr('STT'), pack.sttStrategy),
+                          _metaRow(tr('TTS'), pack.ttsStrategy),
+                          _metaRow(tr('Source'), '${pack.source} (${pack.license})'),
+                          _metaRow(tr('Format'), '${pack.modelFormat} · v${pack.version}'),
+                          _metaRow(tr('Limitations'), pack.qualityLimitations),
                           const SizedBox(height: 12),
                           if (isDownloading)
                             const LinearProgressIndicator(
@@ -116,7 +117,7 @@ class VoicePacksScreen extends ConsumerWidget {
                             )
                           else if (pack.status == VoicePackStatus.bundledCore)
                             Text(
-                              'Included in base app · Ready offline',
+                              tr('Included in base app · Ready offline'),
                               style: DigiMamaTypography.caption(
                                 color: DigiMamaColors.primaryTeal,
                               ).copyWith(fontWeight: FontWeight.w600),
@@ -126,7 +127,7 @@ class VoicePacksScreen extends ConsumerWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  'Pack configured for offline fallback',
+                                  tr('Pack configured for offline fallback'),
                                   style: DigiMamaTypography.caption(
                                     color: DigiMamaColors.primaryTeal,
                                   ).copyWith(fontWeight: FontWeight.w600),
@@ -135,7 +136,7 @@ class VoicePacksScreen extends ConsumerWidget {
                                   onPressed: () => ref
                                       .read(voicePacksProvider.notifier)
                                       .removePack(pack.id),
-                                  child: const Text('Remove'),
+                                  child: Text(tr('Remove')),
                                 ),
                               ],
                             )
@@ -146,7 +147,7 @@ class VoicePacksScreen extends ConsumerWidget {
                                 onPressed: () => ref
                                     .read(voicePacksProvider.notifier)
                                     .startSimulatedPackInstall(pack.id),
-                                child: const Text('Prepare Offline Pack'),
+                                child: Text(tr('Prepare Offline Pack')),
                               ),
                             ),
                         ],

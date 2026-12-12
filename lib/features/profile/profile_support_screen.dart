@@ -8,6 +8,7 @@ import '../../core/theme/digimama_colors.dart';
 import '../../core/theme/digimama_theme.dart';
 import '../../core/theme/digimama_typography.dart';
 import '../../shared/providers/app_providers.dart';
+import '../../core/localization/tr.dart';
 
 /// Faithfully migrated Profile & Mama Support screen with Language switching,
 /// Offline Voice Pack management, Honest Sync status, Privacy Export/Delete,
@@ -30,7 +31,7 @@ class ProfileSupportScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileSupportScreenState extends ConsumerState<ProfileSupportScreen> {
-  String _selectedNeed = 'Transport support';
+  String _selectedNeed = tr('Transport support');
   late final TextEditingController _phoneController;
   bool _submitted = false;
   String? _error;
@@ -56,7 +57,7 @@ class _ProfileSupportScreenState extends ConsumerState<ProfileSupportScreen> {
     if (cleaned.length < 7) {
       setState(() {
         _error =
-            'Please enter a valid phone number so a care navigator can reach you.';
+            tr('Please enter a valid phone number so a care navigator can reach you.');
       });
       return;
     }
@@ -86,10 +87,10 @@ class _ProfileSupportScreenState extends ConsumerState<ProfileSupportScreen> {
       builder: (ctx) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('PRIVACY & DATA EXPORT', style: DigiMamaTypography.overline()),
+          Text(tr('PRIVACY & DATA EXPORT'), style: DigiMamaTypography.overline()),
           const SizedBox(height: 4),
           Text(
-            'Your local health records',
+            tr('Your local health records'),
             style: DigiMamaTypography.cardTitle(),
           ),
           const SizedBox(height: 8),
@@ -107,7 +108,7 @@ class _ProfileSupportScreenState extends ConsumerState<ProfileSupportScreen> {
           const SizedBox(height: 14),
           ElevatedButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Close'),
+            child: Text(tr('Close')),
           ),
         ],
       ),
@@ -232,12 +233,12 @@ class _ProfileSupportScreenState extends ConsumerState<ProfileSupportScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Asha\'s Notebook',
+                                  tr('Asha\'s Notebook'),
                                   style: DigiMamaTypography.bodyMedium()
                                       .copyWith(fontWeight: FontWeight.w600),
                                 ),
                                 Text(
-                                  '${memories.length} saved notes · Tap to edit',
+                                  tr('{memoriesLength} saved notes · Tap to edit', {'memoriesLength': memories.length}),
                                   style: DigiMamaTypography.caption(
                                     color: DigiMamaColors.textSecondary,
                                   ),
@@ -437,21 +438,21 @@ class _ProfileSupportScreenState extends ConsumerState<ProfileSupportScreen> {
                               ),
                               const SizedBox(height: 10),
                               Text(
-                                'Saved privately for follow-up',
+                                tr('Saved privately for follow-up'),
                                 style: DigiMamaTypography.subtitle().copyWith(
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Your request for $_selectedNeed is stored safely offline and queued to send when a DigiMama Care Server is connected.',
+                                tr('Your request for {selectedNeed} is stored safely offline and queued to send when a DigiMama Care Server is connected.', {'selectedNeed': _selectedNeed}),
                                 textAlign: TextAlign.center,
                                 style: DigiMamaTypography.caption(),
                               ),
                               TextButton(
                                 onPressed: () =>
                                     setState(() => _submitted = false),
-                                child: const Text('Submit another request'),
+                                child: Text(tr('Submit another request')),
                               ),
                             ],
                           ),
@@ -481,7 +482,7 @@ class _ProfileSupportScreenState extends ConsumerState<ProfileSupportScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'HYBRID SYNC & PRIVACY',
+                              tr('HYBRID SYNC & PRIVACY'),
                               style: DigiMamaTypography.overline(),
                             ),
                             _HybridStatusChip(
@@ -517,7 +518,7 @@ class _ProfileSupportScreenState extends ConsumerState<ProfileSupportScreen> {
                                   minimumSize: const Size(48, 46),
                                   shape: const StadiumBorder(),
                                 ),
-                                child: const Text('Check Sync'),
+                                child: Text(tr('Check Sync')),
                               ),
                             ),
                             const SizedBox(width: 10),
@@ -528,7 +529,7 @@ class _ProfileSupportScreenState extends ConsumerState<ProfileSupportScreen> {
                                   minimumSize: const Size(48, 46),
                                   shape: const StadiumBorder(),
                                 ),
-                                child: const Text('Export Data'),
+                                child: Text(tr('Export Data')),
                               ),
                             ),
                           ],
@@ -541,15 +542,15 @@ class _ProfileSupportScreenState extends ConsumerState<ProfileSupportScreen> {
                                 .resetAllData();
                             if (!context.mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Local health records cleared.'),
+                              SnackBar(
+                                content: Text(tr('Local health records cleared.')),
                               ),
                             );
                           },
                           style: TextButton.styleFrom(
                             foregroundColor: DigiMamaColors.urgentTitle,
                           ),
-                          child: const Text('Delete Local Records'),
+                          child: Text(tr('Delete Local Records')),
                         ),
                       ],
                     ),
@@ -653,11 +654,10 @@ class _RemindersCard extends ConsumerWidget {
         .firstOrNull;
     ref.read(manualReminderProvider.notifier).state = ScheduledReminderPlan(
       id: AntenatalReminderPlanner.stableId('preview-${now.toIso8601String()}'),
-      title: sample?.title ?? 'Iron & folic acid',
+      title: sample?.title ?? tr('Iron & folic acid'),
       body:
           sample?.body ??
-          'Time for today\'s iron-folic acid tablet. Take it with water or '
-              'juice, not tea.',
+          tr('Time for today\'s iron-folic acid tablet. Take it with water or juice, not tea.'),
       scheduledAt: now,
       channelId: sample?.channelId ?? 'digimama_daily',
       category: sample?.category ?? ReminderCategory.medication,
@@ -687,18 +687,17 @@ class _RemindersCard extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('REMINDERS', style: DigiMamaTypography.overline()),
+                    Text(tr('REMINDERS'), style: DigiMamaTypography.overline()),
                     const SizedBox(height: 4),
                     Text(
-                      'Antenatal reminders',
+                      tr('Antenatal reminders'),
                       style: DigiMamaTypography.bodyMedium(
                         color: DigiMamaColors.textHeading,
                       ).copyWith(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Iron tablets, water, baby movements, visits and tips '
-                      'for your pregnancy week.',
+                      tr('Iron tablets, water, baby movements, visits and tips for your pregnancy week.'),
                       style: DigiMamaTypography.caption(),
                     ),
                   ],
@@ -728,7 +727,7 @@ class _RemindersCard extends ConsumerWidget {
               child: OutlinedButton.icon(
                 onPressed: () => _preview(ref),
                 icon: const Icon(Icons.notifications_active_outlined),
-                label: const Text('Preview a reminder'),
+                label: Text(tr('Preview a reminder')),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(48, 48),
                   shape: const StadiumBorder(),

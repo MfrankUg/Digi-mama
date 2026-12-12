@@ -5,8 +5,10 @@ import '../../core/theme/digimama_colors.dart';
 import '../../core/theme/digimama_theme.dart';
 import '../../core/theme/digimama_typography.dart';
 import '../../shared/data/digimama_content.dart';
+import '../../shared/data/pregnancy_week_guide.dart';
 import '../../shared/models/maternal_models.dart';
 import '../../shared/providers/app_providers.dart';
+import '../../core/localization/tr.dart';
 
 /// Faithfully migrated Phone 3 ("AI Pregnancy Insights") with editorial cards,
 /// expandable week growth tracker pill, and quick gateways to Learning,
@@ -37,86 +39,10 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
   bool _showTrackerSummary = false;
 
   void _openArticleSheet(InsightArticle article) {
-    showDigiMamaSheet(
+    showInsightArticleSheet(
       context: context,
-      builder: (ctx) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(18),
-                child: Image.asset(
-                  article.imageAsset,
-                  width: 68,
-                  height: 68,
-                  fit: BoxFit.cover,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      article.category.toUpperCase(),
-                      style: DigiMamaTypography.overline(),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(article.title, style: DigiMamaTypography.cardTitle()),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Text(article.fullGuidance, style: DigiMamaTypography.body()),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: DigiMamaColors.lightMint,
-              borderRadius: BorderRadius.circular(DigiMamaRadii.innerCard),
-            ),
-            child: Text(
-              article.localTip,
-              style: DigiMamaTypography.caption(color: DigiMamaColors.deepTeal),
-            ),
-          ),
-          if (article.urgentNote != null) ...[
-            const SizedBox(height: 10),
-            DigiMamaUrgentBanner(
-              title: 'When to seek urgent care',
-              body: article.urgentNote!,
-            ),
-          ],
-          const SizedBox(height: 18),
-          Row(
-            children: [
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.of(ctx).pop();
-                    widget.onOpenAsha();
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: DigiMamaColors.mintTop,
-                    foregroundColor: DigiMamaColors.textHeading,
-                  ),
-                  child: const Text('Ask Asha'),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () => Navigator.of(ctx).pop(),
-                  child: const Text('Done'),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+      article: article,
+      onOpenAsha: widget.onOpenAsha,
     );
   }
 
@@ -152,7 +78,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                     DigiMamaCircleIconButton(
                       icon: const Icon(Icons.chevron_left_rounded, size: 22),
                       onTap: widget.onBack,
-                      semanticLabel: 'Back to Home',
+                      semanticLabel: tr('Back to Home'),
                       size: 48,
                     ),
                     Text(
@@ -175,26 +101,29 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                         Expanded(
                           child: Text(
                             strings.aiPregnancyInsights,
-                            style: DigiMamaTypography.heroTitle()
-                                .copyWith(fontSize: 31),
+                            style: DigiMamaTypography.heroTitle().copyWith(
+                              fontSize: 31,
+                            ),
                           ),
                         ),
                         Semantics(
                           button: true,
-                          label: 'Toggle week growth tracker summary',
+                          label: tr('Toggle week growth tracker summary'),
                           child: InkWell(
                             onTap: () => setState(
                               () => _showTrackerSummary = !_showTrackerSummary,
                             ),
-                            borderRadius:
-                                BorderRadius.circular(DigiMamaRadii.pill),
+                            borderRadius: BorderRadius.circular(
+                              DigiMamaRadii.pill,
+                            ),
                             child: Container(
                               width: 48,
                               height: 72,
                               decoration: BoxDecoration(
                                 color: DigiMamaColors.charcoal,
-                                borderRadius:
-                                    BorderRadius.circular(DigiMamaRadii.pill),
+                                borderRadius: BorderRadius.circular(
+                                  DigiMamaRadii.pill,
+                                ),
                                 boxShadow: DigiMamaShadows.charcoalButton,
                               ),
                               child: AnimatedRotation(
@@ -220,8 +149,9 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
                           color: DigiMamaColors.charcoal,
-                          borderRadius:
-                              BorderRadius.circular(DigiMamaRadii.milestoneCard),
+                          borderRadius: BorderRadius.circular(
+                            DigiMamaRadii.milestoneCard,
+                          ),
                           boxShadow: DigiMamaShadows.charcoalButton,
                         ),
                         child: Row(
@@ -231,7 +161,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'WEEK ${metrics.completedWeeks} GROWTH TRACKER',
+                                    tr('WEEK {completedWeeks} GROWTH TRACKER', {'completedWeeks': metrics.completedWeeks}),
                                     style: DigiMamaTypography.overline(
                                       color: DigiMamaColors.mintAccent,
                                     ),
@@ -247,7 +177,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Bones hardening & tiny movements starting',
+                                    tr('Bones hardening & tiny movements starting'),
                                     style: DigiMamaTypography.caption(
                                       color: Colors.white70,
                                     ),
@@ -266,7 +196,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                                   vertical: 10,
                                 ),
                               ),
-                              child: const Text('Ask Asha'),
+                              child: Text(tr('Ask Asha')),
                             ),
                           ],
                         ),
@@ -305,85 +235,98 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                     const SizedBox(height: 16),
 
                     // Horizontal Editorial Insight Cards matching Phone 3
-                    ...DigiMamaContent.insightArticles.map((article) {
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 14),
-                        child: Semantics(
-                          button: true,
-                          label: '${article.title}: ${article.summary}',
-                          child: InkWell(
-                            onTap: () => _openArticleSheet(article),
-                            borderRadius: BorderRadius.circular(
-                              DigiMamaRadii.insightCard,
-                            ),
-                            child: Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [
-                                    Color(article.tintStartHex),
-                                    Colors.white,
-                                  ],
-                                ),
+                    ...(ref.watch(journeyStatusProvider).phase !=
+                                JourneyPhase.notSet
+                            ? insightArticlesForJourney(
+                                ref.watch(journeyStatusProvider),
+                              )
+                            : DigiMamaContent.insightArticles)
+                        .map((article) {
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 14),
+                            child: Semantics(
+                              button: true,
+                              label: '${article.title}: ${article.summary}',
+                              child: InkWell(
+                                onTap: () => _openArticleSheet(article),
                                 borderRadius: BorderRadius.circular(
                                   DigiMamaRadii.insightCard,
                                 ),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.85),
-                                ),
-                                boxShadow: DigiMamaShadows.softCard,
-                              ),
-                              child: Row(
-                                children: [
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(22),
-                                    child: Image.asset(
-                                      article.imageAsset,
-                                      width: 124,
-                                      height: 124,
-                                      fit: BoxFit.cover,
-                                      semanticLabel: article.title,
+                                child: Container(
+                                  padding: const EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        Color(article.tintStartHex),
+                                        Colors.white,
+                                      ],
                                     ),
-                                  ),
-                                  const SizedBox(width: 16),
-                                  Expanded(
-                                    child: Padding(
-                                      padding: const EdgeInsets.only(right: 8),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            article.title,
-                                            style: DigiMamaTypography.cardTitle()
-                                                .copyWith(fontSize: 20),
-                                          ),
-                                          const Padding(
-                                            padding: EdgeInsets.symmetric(
-                                              vertical: 10,
-                                            ),
-                                            child: Divider(
-                                              height: 1,
-                                              color: DigiMamaColors.divider,
-                                            ),
-                                          ),
-                                          Text(
-                                            article.summary,
-                                            style: DigiMamaTypography.caption(
-                                              color: DigiMamaColors.textMuted,
-                                            ).copyWith(fontSize: 13),
-                                          ),
-                                        ],
+                                    borderRadius: BorderRadius.circular(
+                                      DigiMamaRadii.insightCard,
+                                    ),
+                                    border: Border.all(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.85,
                                       ),
                                     ),
+                                    boxShadow: DigiMamaShadows.softCard,
                                   ),
-                                ],
+                                  child: Row(
+                                    children: [
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(22),
+                                        child: Image.asset(
+                                          article.imageAsset,
+                                          width: 124,
+                                          height: 124,
+                                          fit: BoxFit.cover,
+                                          semanticLabel: article.title,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 16),
+                                      Expanded(
+                                        child: Padding(
+                                          padding: const EdgeInsets.only(
+                                            right: 8,
+                                          ),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                article.title,
+                                                style:
+                                                    DigiMamaTypography.cardTitle()
+                                                        .copyWith(fontSize: 20),
+                                              ),
+                                              const Padding(
+                                                padding: EdgeInsets.symmetric(
+                                                  vertical: 10,
+                                                ),
+                                                child: Divider(
+                                                  height: 1,
+                                                  color: DigiMamaColors.divider,
+                                                ),
+                                              ),
+                                              Text(
+                                                article.summary,
+                                                style:
+                                                    DigiMamaTypography.caption(
+                                                      color: DigiMamaColors
+                                                          .textMuted,
+                                                    ).copyWith(fontSize: 13),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        ),
-                      );
-                    }),
+                          );
+                        }),
 
                     // Minimal 1-line educational note
                     Padding(
@@ -470,4 +413,93 @@ class _QuickToolPill extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Opens an insight article in a bottom sheet. Shared by Home and Insights.
+void showInsightArticleSheet({
+  required BuildContext context,
+  required InsightArticle article,
+  required VoidCallback onOpenAsha,
+}) {
+  showDigiMamaSheet(
+    context: context,
+    builder: (ctx) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: Image.asset(
+                article.imageAsset,
+                width: 68,
+                height: 68,
+                fit: BoxFit.cover,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    article.category.toUpperCase(),
+                    style: DigiMamaTypography.overline(),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(article.title, style: DigiMamaTypography.cardTitle()),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Text(article.fullGuidance, style: DigiMamaTypography.body()),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: DigiMamaColors.lightMint,
+            borderRadius: BorderRadius.circular(DigiMamaRadii.innerCard),
+          ),
+          child: Text(
+            article.localTip,
+            style: DigiMamaTypography.caption(color: DigiMamaColors.deepTeal),
+          ),
+        ),
+        if (article.urgentNote != null) ...[
+          const SizedBox(height: 10),
+          DigiMamaUrgentBanner(
+            title: tr('When to seek urgent care'),
+            body: article.urgentNote!,
+          ),
+        ],
+        const SizedBox(height: 18),
+        Row(
+          children: [
+            Expanded(
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.of(ctx).pop();
+                  onOpenAsha();
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: DigiMamaColors.mintTop,
+                  foregroundColor: DigiMamaColors.textHeading,
+                ),
+                child: Text(tr('Ask Asha')),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: ElevatedButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: Text(tr('Done')),
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
 }

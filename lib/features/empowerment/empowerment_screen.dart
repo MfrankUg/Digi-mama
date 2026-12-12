@@ -5,6 +5,7 @@ import '../../core/theme/digimama_theme.dart';
 import '../../core/theme/digimama_typography.dart';
 import '../asha/asha_controller.dart';
 import '../asha/asha_mascot.dart';
+import '../../core/localization/tr.dart';
 
 class _SavingsEntry {
   const _SavingsEntry({
@@ -35,8 +36,8 @@ class _EmpowermentScreenState extends State<EmpowermentScreen> {
   late final AshaController _ashaController;
   final int _goalUgx = 250000;
   final List<_SavingsEntry> _entries = [
-    const _SavingsEntry(label: 'Delivery transport fund', amountUgx: 85000, isSaving: true),
-    const _SavingsEntry(label: 'Baby clothes & wrap', amountUgx: 40000, isSaving: true),
+    _SavingsEntry(label: tr('Delivery transport fund'), amountUgx: 85000, isSaving: true),
+    _SavingsEntry(label: tr('Baby clothes & wrap'), amountUgx: 40000, isSaving: true),
   ];
 
   @override
@@ -67,13 +68,13 @@ class _EmpowermentScreenState extends State<EmpowermentScreen> {
         builder: (ctx, setModalState) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('MamaGrow Log', style: DigiMamaTypography.cardTitle()),
+            Text(tr('MamaGrow Log'), style: DigiMamaTypography.cardTitle()),
             const SizedBox(height: 12),
             Row(
               children: [
                 Expanded(
                   child: ChoiceChip(
-                    label: const Text('Savings'),
+                    label: Text(tr('Savings')),
                     selected: isSaving,
                     onSelected: (_) => setModalState(() => isSaving = true),
                     selectedColor: DigiMamaColors.lightMint,
@@ -82,7 +83,7 @@ class _EmpowermentScreenState extends State<EmpowermentScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: ChoiceChip(
-                    label: const Text('Expense'),
+                    label: Text(tr('Expense')),
                     selected: !isSaving,
                     onSelected: (_) => setModalState(() => isSaving = false),
                     selectedColor: DigiMamaColors.coralCard,
@@ -93,13 +94,13 @@ class _EmpowermentScreenState extends State<EmpowermentScreen> {
             const SizedBox(height: 12),
             TextField(
               controller: labelCtrl,
-              decoration: const InputDecoration(hintText: 'Note (e.g. Clinic boda)'),
+              decoration: InputDecoration(hintText: tr('Note (e.g. Clinic boda)')),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: amountCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(hintText: 'Amount (UGX)'),
+              decoration: InputDecoration(hintText: tr('Amount (UGX)')),
             ),
             const SizedBox(height: 14),
             ElevatedButton(
@@ -111,7 +112,7 @@ class _EmpowermentScreenState extends State<EmpowermentScreen> {
                     0,
                     _SavingsEntry(
                       label: labelCtrl.text.trim().isEmpty
-                          ? (isSaving ? 'Baby savings' : 'Household expense')
+                          ? (isSaving ? tr('Baby savings') : tr('Household expense'))
                           : labelCtrl.text.trim(),
                       amountUgx: amt,
                       isSaving: isSaving,
@@ -121,7 +122,7 @@ class _EmpowermentScreenState extends State<EmpowermentScreen> {
                 if (isSaving) _ashaController.celebrate();
                 Navigator.of(ctx).pop();
               },
-              child: const Text('Save Offline'),
+              child: Text(tr('Save Offline')),
             ),
           ],
         ),
@@ -146,16 +147,16 @@ class _EmpowermentScreenState extends State<EmpowermentScreen> {
                   DigiMamaCircleIconButton(
                     icon: const Icon(Icons.chevron_left_rounded, size: 22),
                     onTap: widget.onBack,
-                    semanticLabel: 'Back',
+                    semanticLabel: tr('Back'),
                     size: 48,
                   ),
-                  Text('MamaGrow', style: DigiMamaTypography.subtitle()),
+                  Text(tr('MamaGrow'), style: DigiMamaTypography.subtitle()),
                   DigiMamaCircleIconButton(
                     icon: const Icon(Icons.add_rounded, size: 22),
                     backgroundColor: DigiMamaColors.charcoal,
                     foregroundColor: Colors.white,
                     onTap: _openAddEntrySheet,
-                    semanticLabel: 'Add savings or expense',
+                    semanticLabel: tr('Add savings or expense'),
                     size: 48,
                   ),
                 ],
@@ -186,7 +187,7 @@ class _EmpowermentScreenState extends State<EmpowermentScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'BIRTH FUND',
+                                tr('BIRTH FUND'),
                                 style: DigiMamaTypography.overline(
                                   color: DigiMamaColors.butterHeadingAccent,
                                 ),
@@ -213,7 +214,7 @@ class _EmpowermentScreenState extends State<EmpowermentScreen> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                '${(progress * 100).round()}% of UGX $_goalUgx goal',
+                                tr('{progressRound}% of UGX {goalUgx} goal', {'progressRound': (progress * 100).round(), 'goalUgx': _goalUgx}),
                                 style: DigiMamaTypography.caption(
                                   color: DigiMamaColors.butterSubtext,
                                 ),
@@ -248,12 +249,12 @@ class _EmpowermentScreenState extends State<EmpowermentScreen> {
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                'Savings Groups',
+                                tr('Savings Groups'),
                                 style: DigiMamaTypography.bodyMedium()
                                     .copyWith(fontWeight: FontWeight.w600),
                               ),
                               Text(
-                                'Local SACCO & VSLA guide',
+                                tr('Local SACCO & VSLA guide'),
                                 style: DigiMamaTypography.caption(),
                               ),
                             ],
@@ -279,12 +280,12 @@ class _EmpowermentScreenState extends State<EmpowermentScreen> {
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                'MamaGrow Market',
+                                tr('MamaGrow Market'),
                                 style: DigiMamaTypography.bodyMedium()
                                     .copyWith(fontWeight: FontWeight.w600),
                               ),
                               Text(
-                                'Partner programmes',
+                                tr('Partner programmes'),
                                 style: DigiMamaTypography.caption(
                                   color: DigiMamaColors.charcoal,
                                 ),
@@ -297,7 +298,7 @@ class _EmpowermentScreenState extends State<EmpowermentScreen> {
                   ),
 
                   const SizedBox(height: 16),
-                  Text('Recent Entries', style: DigiMamaTypography.cardTitle()),
+                  Text(tr('Recent Entries'), style: DigiMamaTypography.cardTitle()),
                   const SizedBox(height: 10),
                   ..._entries.map(
                     (e) => Container(

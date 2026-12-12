@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
+import '../data/pregnancy_week_guide.dart';
+import '../../core/localization/tr.dart';
 import '../../core/database/digimama_database.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/notifications/antenatal_reminder_planner.dart';
@@ -115,6 +117,23 @@ final pregnancyMetricsProvider = Provider<PregnancyMetrics>((ref) {
   final edd =
       profile.estimatedDueDate ?? DateTime.now().add(const Duration(days: 168));
   return PregnancyCalculator.calculate(estimatedDueDate: edd);
+});
+
+/// Pregnant (by week), after birth (baby's age, up to 1 year), or not set.
+final journeyStatusProvider = Provider<JourneyStatus>((ref) {
+  final profile = ref.watch(userProfileProvider);
+  // Re-check daily so the week moves forward on its own.
+  ref.watch(reminderClockProvider);
+  return JourneyStatus.from(
+    stage: profile.stage,
+    dueDate: profile.estimatedDueDate,
+    birthDate: profile.babyBirthDate,
+  );
+});
+
+/// True once the mother has told Asha how far along she is.
+final hasDueDateProvider = Provider<bool>((ref) {
+  return ref.watch(userProfileProvider).estimatedDueDate != null;
 });
 
 final timeframeProvider = StateProvider<TimeframeOption>((ref) {
@@ -592,12 +611,15 @@ final antenatalRemindersProvider = Provider<List<ScheduledReminderPlan>>((ref) {
   // Re-plan hourly; the minute ticker would otherwise rebuild constantly.
   final tick = ref.watch(reminderClockProvider).valueOrNull ?? DateTime.now();
   final now = DateTime(tick.year, tick.month, tick.day, tick.hour);
+  final journey = ref.watch(journeyStatusProvider);
+  // Reminder text is written in the mother's language.
+  currentAppLanguage = ref.watch(appLanguageProvider);
   return AntenatalReminderPlanner.plan(
     now: now,
     isPregnant: profile.stage == MaternalStage.pregnant,
-    estimatedDueDate:
-        profile.estimatedDueDate ??
-        DateTime.now().add(const Duration(days: 168)),
+    babyBirthDate: journey.isPostpartum ? journey.birthDate : null,
+    // No pregnancy reminders until the mother tells Asha how far along she is.
+    estimatedDueDate: profile.estimatedDueDate,
     visits: [
       for (final a in appointments)
         if (a.status != AppointmentStatus.completed && a.scheduledAt != null)

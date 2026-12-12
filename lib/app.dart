@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/design_system/digimama_widgets.dart';
 import 'core/design_system/floating_asha_sos.dart';
+import 'core/localization/tr.dart';
 import 'core/notifications/reminder_pop_host.dart';
 import 'core/theme/digimama_theme.dart';
 import 'features/asha/asha_mind_dump_screen.dart';
@@ -138,6 +139,14 @@ class _DigiMamaAppState extends ConsumerState<DigiMamaApp> {
   @override
   Widget build(BuildContext context) {
     final profile = ref.watch(userProfileProvider);
+    final language = ref.watch(appLanguageProvider);
+    if (language != currentAppLanguage) {
+      currentAppLanguage = language;
+      // Refresh text everywhere (state, tabs and open pages are kept).
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) rebuildAllForLanguage(context);
+      });
+    }
     final showShell =
         widget.skipOnboardingForTesting || profile.onboardingComplete;
 

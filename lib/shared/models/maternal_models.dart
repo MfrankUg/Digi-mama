@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../../core/localization/tr.dart';
 
 enum MaternalStage {
   pregnant('pregnant', 'I am pregnant'),
@@ -202,15 +203,15 @@ class PregnancyCalculator {
   }
 
   static String sizeComparisonForWeek(int week) {
-    if (week <= 8) return 'Size of a bean · ~1.6 cm';
-    if (week <= 12) return 'Size of a lime · ~5.4 cm';
-    if (week <= 16) return 'Size of an avocado · ~11.6 cm';
-    if (week <= 20) return 'Size of a sweet banana · ~16.4 cm';
-    if (week <= 24) return 'Size of an ear of maize · ~30 cm';
-    if (week <= 28) return 'Size of an eggplant · ~37.6 cm';
-    if (week <= 32) return 'Size of a squash · ~42.4 cm';
-    if (week <= 36) return 'Size of a papaya · ~47.4 cm';
-    return 'Size of a watermelon · ~50+ cm';
+    if (week <= 8) return tr('Size of a bean · ~1.6 cm');
+    if (week <= 12) return tr('Size of a lime · ~5.4 cm');
+    if (week <= 16) return tr('Size of an avocado · ~11.6 cm');
+    if (week <= 20) return tr('Size of a sweet banana · ~16.4 cm');
+    if (week <= 24) return tr('Size of an ear of maize · ~30 cm');
+    if (week <= 28) return tr('Size of an eggplant · ~37.6 cm');
+    if (week <= 32) return tr('Size of a squash · ~42.4 cm');
+    if (week <= 36) return tr('Size of a papaya · ~47.4 cm');
+    return tr('Size of a watermelon · ~50+ cm');
   }
 }
 

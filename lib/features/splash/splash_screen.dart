@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/theme/digimama_colors.dart';
 import '../../core/theme/digimama_typography.dart';
+import '../../core/localization/tr.dart';
 
 /// Unified DigiMama splash screen featuring the Mother-and-Baby Embrace logo
 /// on a soft mint background matching Android's native launch window seamlessly.
@@ -67,18 +68,18 @@ class _SplashScreenState extends State<SplashScreen>
                     width: 210,
                     height: 210,
                     fit: BoxFit.contain,
-                    semanticLabel: 'DigiMama Mother and Baby Embrace Logo',
+                    semanticLabel: tr('DigiMama Mother and Baby Embrace Logo'),
                   ),
                   const SizedBox(height: 22),
                   Text(
-                    'DigiMama',
+                    tr('DigiMama'),
                     style: DigiMamaTypography.heroTitle(
                       color: DigiMamaColors.deepTeal,
                     ).copyWith(fontSize: 32, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Your motherhood journey, together.',
+                    tr('Your motherhood journey, together.'),
                     textAlign: TextAlign.center,
                     style: DigiMamaTypography.bodyMedium(
                       color: DigiMamaColors.deepTeal.withValues(alpha: 0.78),

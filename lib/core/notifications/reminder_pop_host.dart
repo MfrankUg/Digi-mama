@@ -11,6 +11,7 @@ import '../theme/digimama_colors.dart';
 import '../theme/digimama_typography.dart';
 import 'antenatal_reminder_planner.dart';
 import 'local_reminder_service.dart';
+import '../localization/tr.dart';
 
 /// Watches antenatal reminder plans, pops due reminders as an in-app banner
 /// in real time, and keeps the Android OS schedule in sync for when the app
@@ -282,7 +283,7 @@ class _ReminderBanner extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'ASHA REMINDER',
+                          tr('ASHA REMINDER'),
                           style: DigiMamaTypography.overline().copyWith(
                             fontSize: 10,
                           ),
@@ -308,7 +309,7 @@ class _ReminderBanner extends StatelessWidget {
                   // Navigator, outside any Overlay.
                   Semantics(
                     button: true,
-                    label: 'Dismiss reminder',
+                    label: tr('Dismiss reminder'),
                     excludeSemantics: true,
                     child: InkResponse(
                       onTap: onClose,

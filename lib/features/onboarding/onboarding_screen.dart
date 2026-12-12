@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import '../../core/design_system/digimama_widgets.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/theme/digimama_colors.dart';
@@ -10,14 +9,12 @@ import '../../shared/models/maternal_models.dart';
 import '../../shared/providers/app_providers.dart';
 import '../asha/asha_controller.dart';
 import '../asha/asha_mascot.dart';
+import '../../core/localization/tr.dart';
 
 /// Tolan-inspired, character-first conversational onboarding where Asha
 /// stays present across every step and asks one warm question at a time.
 class OnboardingScreen extends ConsumerStatefulWidget {
-  const OnboardingScreen({
-    super.key,
-    required this.onFinished,
-  });
+  const OnboardingScreen({super.key, required this.onFinished});
 
   final VoidCallback onFinished;
 
@@ -29,8 +26,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   late int _step;
   late TextEditingController _nameController;
   late final AshaController _ashaController;
-  DateTime? _dueDate;
-  DateTime? _babyBirthDate;
   MaternalStage _stage = MaternalStage.pregnant;
   bool _voiceEnabled = true;
   bool _spokenGuidance = true;
@@ -42,13 +37,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     super.initState();
     final profile = ref.read(userProfileProvider);
     _step = profile.onboardingStep.clamp(0, 6);
-    _ashaController = AshaController(defaultMood: AshaMood.welcome)..waveHello();
+    _ashaController = AshaController(defaultMood: AshaMood.welcome)
+      ..waveHello();
     _nameController = TextEditingController(
       text: profile.preferredName == 'Sarah' ? '' : profile.preferredName,
     );
-    _dueDate = profile.estimatedDueDate ??
-        DateTime.now().add(const Duration(days: 168));
-    _babyBirthDate = profile.babyBirthDate;
     _stage = profile.stage;
     _voiceEnabled = profile.voiceEnabled;
     _spokenGuidance = profile.spokenGuidanceEnabled;
@@ -84,7 +77,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Future<void> _saveProgress(int nextStep) async {
     if (_step == 3 && nextStep > 3 && _nameController.text.trim().isEmpty) {
       setState(() {
-        _nameError = 'Please enter your name, or tap Skip above';
+        _nameError = tr('Please enter your name, or tap Skip above');
       });
       _ashaController.askQuestion();
       return;
@@ -96,12 +89,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final name = _nameController.text.trim().isEmpty
         ? current.preferredName
         : _nameController.text.trim();
-    await ref.read(userProfileProvider.notifier).updateProfile(
+    await ref
+        .read(userProfileProvider.notifier)
+        .updateProfile(
           current.copyWith(
             preferredName: name,
             stage: _stage,
-            estimatedDueDate: _dueDate,
-            babyBirthDate: _babyBirthDate,
+            // How far along she is is chosen later on the home screen.
+            clearDueDate: true,
             voiceEnabled: _voiceEnabled,
             spokenGuidanceEnabled: _spokenGuidance,
             voiceRemindersEnabled: _voiceReminders,
@@ -117,15 +112,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Future<void> _finishOnboarding() async {
     await _saveProgress(7);
     final profile = ref.read(userProfileProvider);
-    final stageSummary = _stage == MaternalStage.pregnant && _dueDate != null
-        ? 'Week ${PregnancyCalculator.calculate(estimatedDueDate: _dueDate!).completedWeeks} · ${_stage.label}'
-        : _stage.label;
-    await ref.read(ashaMemoriesProvider.notifier).addMemory(
+    final stageSummary = _stage.label;
+    await ref
+        .read(ashaMemoriesProvider.notifier)
+        .addMemory(
           category: 'stage',
           content: '${profile.preferredName}: $stageSummary',
         );
     await ref.read(userProfileProvider.notifier).completeOnboarding();
     widget.onFinished();
+  }
+
+  Future<void> _allowCheckIns() async {
+    setState(() => _voiceReminders = true);
+    await ref.read(reminderServiceProvider).requestPermission();
+    await _saveProgress(6);
   }
 
   @override
@@ -149,13 +150,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     height: 48,
                     child: _step > 0
                         ? DigiMamaCircleIconButton(
-                            icon: const Icon(Icons.chevron_left_rounded, size: 22),
+                            icon: const Icon(
+                              Icons.chevron_left_rounded,
+                              size: 22,
+                            ),
                             onTap: () {
                               final prev = (_step - 1).clamp(0, 6);
                               setState(() => _step = prev);
                               _triggerPoseForStep(prev);
                             },
-                            semanticLabel: 'Back',
+                            semanticLabel: tr('Back'),
                             size: 46,
                           )
                         : null,
@@ -241,19 +245,22 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     width: double.infinity,
                     height: 56,
                     child: ElevatedButton(
-                      onPressed: _step < 6
+                      onPressed: _step == 5
+                          ? _allowCheckIns
+                          : _step < 6
                           ? () => _saveProgress(_step + 1)
                           : _finishOnboarding,
                       child: Text(
                         _step == 0
                             ? strings.getStarted
                             : _step == 5
-                                ? 'Allow gentle check-ins'
-                                : _step == 6
-                                    ? strings.openDashboard
-                                    : strings.continueLabel,
-                        style: DigiMamaTypography.bodyMedium(color: Colors.white)
-                            .copyWith(fontWeight: FontWeight.w600),
+                            ? tr('Allow gentle check-ins')
+                            : _step == 6
+                            ? strings.openDashboard
+                            : strings.continueLabel,
+                        style: DigiMamaTypography.bodyMedium(
+                          color: Colors.white,
+                        ).copyWith(fontWeight: FontWeight.w600),
                       ),
                     ),
                   ),
@@ -265,7 +272,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         _saveProgress(6);
                       },
                       child: Text(
-                        'Not right now',
+                        tr('Not right now'),
                         style: DigiMamaTypography.caption(
                           color: DigiMamaColors.textSecondary,
                         ).copyWith(fontWeight: FontWeight.w600),
@@ -277,7 +284,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     TextButton(
                       onPressed: _finishOnboarding,
                       child: Text(
-                        'Continue as existing user',
+                        tr('Continue as existing user'),
                         style: DigiMamaTypography.caption(
                           color: DigiMamaColors.primaryTeal,
                         ).copyWith(fontWeight: FontWeight.w600),
@@ -311,19 +318,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        AshaMascot(
-          controller: _ashaController,
-          size: 256,
-        ),
+        AshaMascot(controller: _ashaController, size: 256),
         const SizedBox(height: 18),
         Text(
-          'Hi there, I am Asha',
+          tr('Hi there, I am Asha'),
           textAlign: TextAlign.center,
           style: DigiMamaTypography.heroTitle().copyWith(fontSize: 28),
         ),
         const SizedBox(height: 10),
         Text(
-          'Welcome to DigiMama, your warm companion for pregnancy and motherhood.',
+          tr('Welcome to DigiMama, your warm companion for pregnancy and motherhood.'),
           textAlign: TextAlign.center,
           style: DigiMamaTypography.body(color: DigiMamaColors.textSecondary),
         ),
@@ -349,13 +353,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               borderRadius: BorderRadius.circular(DigiMamaRadii.milestoneCard),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 160),
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 14,
+                ),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? DigiMamaColors.lightMint
                       : DigiMamaColors.surfaceWhite,
-                  borderRadius:
-                      BorderRadius.circular(DigiMamaRadii.milestoneCard),
+                  borderRadius: BorderRadius.circular(
+                    DigiMamaRadii.milestoneCard,
+                  ),
                   border: Border.all(
                     color: isSelected
                         ? DigiMamaColors.primaryTeal
@@ -389,8 +397,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     Expanded(
                       child: Text(
                         lang.nativeName,
-                        style: DigiMamaTypography.cardTitle()
-                            .copyWith(fontSize: 16),
+                        style: DigiMamaTypography.cardTitle().copyWith(
+                          fontSize: 16,
+                        ),
                       ),
                     ),
                     if (isSelected)
@@ -502,10 +511,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Widget _buildPersonalizationStep(AppStrings strings) {
-    final metrics = _dueDate != null
-        ? PregnancyCalculator.calculate(estimatedDueDate: _dueDate!)
-        : null;
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -535,123 +540,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   errorText: _nameError,
                 ),
               ),
-              const SizedBox(height: 14),
-              if (_stage == MaternalStage.pregnant) ...[
-                InkWell(
-                  onTap: () async {
-                    final now = DateTime.now();
-                    final picked = await showDatePicker(
-                      context: context,
-                      initialDate: _dueDate ?? now.add(const Duration(days: 168)),
-                      firstDate: now.subtract(const Duration(days: 14)),
-                      lastDate: now.add(const Duration(days: 280)),
-                    );
-                    if (picked != null) setState(() => _dueDate = picked);
-                  },
-                  borderRadius: BorderRadius.circular(DigiMamaRadii.input),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 14,
-                    ),
-                    decoration: BoxDecoration(
-                      color: DigiMamaColors.lightMint,
-                      borderRadius: BorderRadius.circular(DigiMamaRadii.input),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.calendar_today_rounded,
-                          color: DigiMamaColors.primaryTeal,
-                          size: 18,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            _dueDate != null
-                                ? DateFormat('d MMM yyyy').format(_dueDate!)
-                                : strings.dueDateLabel,
-                            style: DigiMamaTypography.bodyMedium(),
-                          ),
-                        ),
-                        Text(
-                          strings.edit,
-                          style: DigiMamaTypography.caption(
-                            color: DigiMamaColors.primaryTeal,
-                          ).copyWith(fontWeight: FontWeight.w600),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                if (metrics != null) ...[
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 11,
-                    ),
-                    decoration: BoxDecoration(
-                      color: DigiMamaColors.charcoal,
-                      borderRadius: BorderRadius.circular(DigiMamaRadii.pill),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          strings.weekLabel(metrics.completedWeeks),
-                          style: DigiMamaTypography.bodyMedium(
-                            color: DigiMamaColors.mintAccent,
-                          ).copyWith(fontWeight: FontWeight.w600),
-                        ),
-                        Text(
-                          '${metrics.trimesterLabel} · ${metrics.progressPercent}%',
-                          style: DigiMamaTypography.caption(color: Colors.white)
-                              .copyWith(fontWeight: FontWeight.w600),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ] else ...[
-                InkWell(
-                  onTap: () async {
-                    final now = DateTime.now();
-                    final picked = await showDatePicker(
-                      context: context,
-                      initialDate:
-                          _babyBirthDate ?? now.subtract(const Duration(days: 30)),
-                      firstDate: now.subtract(const Duration(days: 1825)),
-                      lastDate: now,
-                    );
-                    if (picked != null) setState(() => _babyBirthDate = picked);
-                  },
-                  borderRadius: BorderRadius.circular(DigiMamaRadii.input),
-                  child: Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: DigiMamaColors.skyTintStart,
-                      borderRadius: BorderRadius.circular(DigiMamaRadii.input),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.cake_outlined,
-                          color: DigiMamaColors.primaryTeal,
-                          size: 18,
-                        ),
-                        const SizedBox(width: 10),
-                        Text(
-                          _babyBirthDate != null
-                              ? DateFormat('d MMM yyyy').format(_babyBirthDate!)
-                              : 'Baby birth date',
-                          style: DigiMamaTypography.bodyMedium(),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
             ],
           ),
         ),
@@ -665,10 +553,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ? ref.watch(userProfileProvider).preferredName
         : _nameController.text.trim();
     final archetype = switch (_stage) {
-      MaternalStage.pregnant => 'Calm Nurturer',
-      MaternalStage.postpartum => 'Resilient Healer',
-      MaternalStage.caringForBaby => 'Attentive Protector',
-      MaternalStage.information => 'Thoughtful Planner',
+      MaternalStage.pregnant => tr('Calm Nurturer'),
+      MaternalStage.postpartum => tr('Resilient Healer'),
+      MaternalStage.caringForBaby => tr('Attentive Protector'),
+      MaternalStage.information => tr('Thoughtful Planner'),
     };
 
     return Column(
@@ -683,7 +571,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             borderRadius: BorderRadius.circular(DigiMamaRadii.pill),
           ),
           child: Text(
-            '98% Match with Asha',
+            tr('98% Match with Asha'),
             style: DigiMamaTypography.caption(
               color: DigiMamaColors.primaryTeal,
             ).copyWith(fontWeight: FontWeight.w600),
@@ -691,17 +579,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ),
         const SizedBox(height: 14),
         Text(
-          '$name, you are a $archetype',
+          tr('{name}, you are a {archetype}', {'name': name, 'archetype': archetype}),
           textAlign: TextAlign.center,
           style: DigiMamaTypography.heroTitle().copyWith(fontSize: 25),
         ),
         const SizedBox(height: 8),
         Text(
-          'Asha is right beside you for every calm milestone.',
+          tr('Asha is right beside you for every calm milestone.'),
           textAlign: TextAlign.center,
-          style: DigiMamaTypography.body(
-            color: DigiMamaColors.textSecondary,
-          ),
+          style: DigiMamaTypography.body(color: DigiMamaColors.textSecondary),
         ),
       ],
     );
@@ -719,15 +605,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         AshaMascot(controller: _ashaController, size: 184),
         const SizedBox(height: 10),
         Text(
-          'Asha wants to check in gently',
+          tr('Asha wants to check in gently'),
           textAlign: TextAlign.center,
           style: DigiMamaTypography.cardTitle().copyWith(fontSize: 20),
         ),
         const SizedBox(height: 6),
         Text(
-          'Only calm, helpful reminders. Never guilt or spam.',
+          tr('Only calm, helpful reminders. Never guilt or spam.'),
           textAlign: TextAlign.center,
-          style: DigiMamaTypography.caption(color: DigiMamaColors.textSecondary),
+          style: DigiMamaTypography.caption(
+            color: DigiMamaColors.textSecondary,
+          ),
         ),
         const SizedBox(height: 18),
 
@@ -744,11 +632,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Image.asset(
-                AshaMood.waveHello.assetPath,
-                width: 44,
-                height: 44,
-              ),
+              Image.asset(AshaMood.waveHello.assetPath, width: 44, height: 44),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -758,12 +642,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Asha',
-                          style: DigiMamaTypography.bodyMedium()
-                              .copyWith(fontWeight: FontWeight.w600),
+                          tr('Asha'),
+                          style: DigiMamaTypography.bodyMedium().copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                         Text(
-                          '8:00 AM',
+                          tr('8:00 AM'),
                           style: DigiMamaTypography.caption(
                             color: DigiMamaColors.textSecondary,
                           ),
@@ -772,7 +657,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Morning $name! Drink clean water and rest when you need to.',
+                      tr('Morning {name}! Drink clean water and rest when you need to.', {'name': name}),
                       style: DigiMamaTypography.body(
                         color: DigiMamaColors.charcoal,
                       ),
@@ -794,19 +679,23 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             borderRadius: BorderRadius.circular(DigiMamaRadii.milestoneCard),
             boxShadow: DigiMamaShadows.softCard,
           ),
-          child: SwitchListTile(
-            value: _voiceEnabled,
-            onChanged: (v) {
-              setState(() {
-                _voiceEnabled = v;
-                _spokenGuidance = v;
-                _voiceReminders = true;
-              });
-            },
-            activeColor: DigiMamaColors.primaryTeal,
-            title: Text(
-              strings.voiceChatLabel,
-              style: DigiMamaTypography.bodyMedium(),
+          child: Material(
+            // Own Material so the switch's ripple shows on the white card.
+            type: MaterialType.transparency,
+            child: SwitchListTile(
+              value: _voiceEnabled,
+              onChanged: (v) {
+                setState(() {
+                  _voiceEnabled = v;
+                  _spokenGuidance = v;
+                  _voiceReminders = true;
+                });
+              },
+              activeColor: DigiMamaColors.primaryTeal,
+              title: Text(
+                strings.voiceChatLabel,
+                style: DigiMamaTypography.bodyMedium(),
+              ),
             ),
           ),
         ),
@@ -821,10 +710,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        AshaMascot(
-          controller: _ashaController,
-          size: 256,
-        ),
+        AshaMascot(controller: _ashaController, size: 256),
         const SizedBox(height: 14),
         Text(
           strings.readyTitle(name),

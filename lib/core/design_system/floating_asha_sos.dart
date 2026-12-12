@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../features/asha/asha_controller.dart';
 import '../../features/asha/asha_mascot.dart';
 import '../theme/digimama_typography.dart';
+import '../localization/tr.dart';
 
 /// Floating Asha & SOS action buttons rendered across every post-onboarding
 /// screen. Asha floats on top as the living animated cartoon (same motion as
@@ -76,7 +77,7 @@ class _FloatingAshaSosClusterState extends State<FloatingAshaSosCluster> {
                 if (widget.showAsha)
                   Semantics(
                     button: true,
-                    label: 'Open Asha companion',
+                    label: tr('Open Asha companion'),
                     excludeSemantics: true,
                     child: AshaMascot(
                       controller: _ashaController,
@@ -105,7 +106,7 @@ class _SosFab extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'SOS Emergency',
+      label: tr('SOS Emergency'),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -132,7 +133,7 @@ class _SosFab extends StatelessWidget {
             ),
             alignment: Alignment.center,
             child: Text(
-              'SOS',
+              tr('SOS'),
               style: DigiMamaTypography.caption(color: Colors.white).copyWith(
                 fontSize: 13,
                 fontWeight: FontWeight.w800,

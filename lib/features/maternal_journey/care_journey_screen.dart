@@ -9,6 +9,10 @@ import '../../shared/models/maternal_models.dart';
 import '../../shared/providers/app_providers.dart';
 import '../asha/asha_controller.dart';
 import '../asha/asha_mascot.dart';
+import '../../core/localization/app_localizations.dart';
+import '../../shared/data/pregnancy_week_guide.dart';
+import '../dashboard/pregnancy_week_screen.dart';
+import '../../core/localization/tr.dart';
 
 /// Gamified Duolingo-style Care Journey with a large interactive Asha guide,
 /// circular progress stats, XP stars, and a winding visual milestone path.
@@ -63,10 +67,10 @@ class _CareJourneyScreenState extends ConsumerState<CareJourneyScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(item.title, style: DigiMamaTypography.cardTitle()),
+                    Text(tr(item.title), style: DigiMamaTypography.cardTitle()),
                     const SizedBox(height: 2),
                     Text(
-                      '${item.timingLabel} · ${item.facility}',
+                      '${tr(item.timingLabel)} · ${item.facility}',
                       style: DigiMamaTypography.caption(),
                     ),
                   ],
@@ -76,7 +80,9 @@ class _CareJourneyScreenState extends ConsumerState<CareJourneyScreen> {
           ),
           if (item.questions.isNotEmpty) ...[
             const SizedBox(height: 14),
-            ...item.questions.take(2).map(
+            ...item.questions
+                .take(2)
+                .map(
                   (q) => Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Row(
@@ -88,7 +94,7 @@ class _CareJourneyScreenState extends ConsumerState<CareJourneyScreen> {
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text(q, style: DigiMamaTypography.caption()),
+                          child: Text(tr(q), style: DigiMamaTypography.caption()),
                         ),
                       ],
                     ),
@@ -108,7 +114,7 @@ class _CareJourneyScreenState extends ConsumerState<CareJourneyScreen> {
                     backgroundColor: DigiMamaColors.butterCard,
                     foregroundColor: DigiMamaColors.charcoal,
                   ),
-                  child: const Text('Transport'),
+                  child: Text(tr('Transport')),
                 ),
               ),
               const SizedBox(width: 10),
@@ -123,7 +129,7 @@ class _CareJourneyScreenState extends ConsumerState<CareJourneyScreen> {
                     }
                     if (ctx.mounted) Navigator.of(ctx).pop();
                   },
-                  child: Text(isDone ? 'Done' : 'Complete +50 pts'),
+                  child: Text(isDone ? tr('Done') : tr('Complete +50 pts')),
                 ),
               ),
             ],
@@ -134,8 +140,8 @@ class _CareJourneyScreenState extends ConsumerState<CareJourneyScreen> {
   }
 
   void _openAddAppointmentSheet() {
-    final titleCtrl = TextEditingController(text: 'Antenatal Visit');
-    final facilityCtrl = TextEditingController(text: 'Kampala Women\'s');
+    final titleCtrl = TextEditingController(text: tr('Antenatal Visit'));
+    final facilityCtrl = TextEditingController(text: tr('Kampala Women\'s'));
     DateTime pickedDate = DateTime.now().add(const Duration(days: 5));
 
     showDigiMamaSheet(
@@ -144,16 +150,16 @@ class _CareJourneyScreenState extends ConsumerState<CareJourneyScreen> {
         builder: (ctx, setModalState) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Add Visit', style: DigiMamaTypography.cardTitle()),
+            Text(tr('Add Visit'), style: DigiMamaTypography.cardTitle()),
             const SizedBox(height: 12),
             TextField(
               controller: titleCtrl,
-              decoration: const InputDecoration(hintText: 'Visit name'),
+              decoration: InputDecoration(hintText: tr('Visit name')),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: facilityCtrl,
-              decoration: const InputDecoration(hintText: 'Clinic / Hospital'),
+              decoration: InputDecoration(hintText: tr('Clinic / Hospital')),
             ),
             const SizedBox(height: 10),
             InkWell(
@@ -193,10 +199,12 @@ class _CareJourneyScreenState extends ConsumerState<CareJourneyScreen> {
             ElevatedButton(
               onPressed: () async {
                 if (titleCtrl.text.trim().isEmpty) return;
-                await ref.read(appointmentsProvider.notifier).addAppointment(
+                await ref
+                    .read(appointmentsProvider.notifier)
+                    .addAppointment(
                       title: titleCtrl.text.trim(),
                       facility: facilityCtrl.text.trim().isEmpty
-                          ? 'Clinic'
+                          ? tr('Clinic')
                           : facilityCtrl.text.trim(),
                       timingLabel: DateFormat('EEE, d MMM').format(pickedDate),
                       scheduledAt: pickedDate,
@@ -204,7 +212,7 @@ class _CareJourneyScreenState extends ConsumerState<CareJourneyScreen> {
                 _ashaController.happyJump();
                 if (ctx.mounted) Navigator.of(ctx).pop();
               },
-              child: const Text('Save Visit'),
+              child: Text(tr('Save Visit')),
             ),
           ],
         ),
@@ -216,9 +224,14 @@ class _CareJourneyScreenState extends ConsumerState<CareJourneyScreen> {
   Widget build(BuildContext context) {
     final strings = ref.watch(appStringsProvider);
     final metrics = ref.watch(pregnancyMetricsProvider);
+    final journey = ref.watch(journeyStatusProvider);
+    final showWeekCard =
+        ref.watch(userProfileProvider).stage != MaternalStage.information ||
+        journey.phase != JourneyPhase.notSet;
     final milestones = ref.watch(appointmentsProvider);
-    final completedCount =
-        milestones.where((m) => m.status == AppointmentStatus.completed).length;
+    final completedCount = milestones
+        .where((m) => m.status == AppointmentStatus.completed)
+        .length;
     final xpStars = completedCount * 50 + 50;
 
     final navLabels = {
@@ -243,7 +256,7 @@ class _CareJourneyScreenState extends ConsumerState<CareJourneyScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('CARELOOP', style: DigiMamaTypography.overline()),
+                      Text(tr('CARELOOP'), style: DigiMamaTypography.overline()),
                       Row(
                         children: [
                           Container(
@@ -253,8 +266,9 @@ class _CareJourneyScreenState extends ConsumerState<CareJourneyScreen> {
                             ),
                             decoration: BoxDecoration(
                               color: DigiMamaColors.butterCard,
-                              borderRadius:
-                                  BorderRadius.circular(DigiMamaRadii.pill),
+                              borderRadius: BorderRadius.circular(
+                                DigiMamaRadii.pill,
+                              ),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -281,7 +295,7 @@ class _CareJourneyScreenState extends ConsumerState<CareJourneyScreen> {
                             foregroundColor: Colors.white,
                             size: 46,
                             onTap: _openAddAppointmentSheet,
-                            semanticLabel: 'Add visit',
+                            semanticLabel: tr('Add visit'),
                           ),
                         ],
                       ),
@@ -295,8 +309,9 @@ class _CareJourneyScreenState extends ConsumerState<CareJourneyScreen> {
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       gradient: DigiMamaColors.mintPanelGradient,
-                      borderRadius:
-                          BorderRadius.circular(DigiMamaRadii.insightCard),
+                      borderRadius: BorderRadius.circular(
+                        DigiMamaRadii.insightCard,
+                      ),
                       boxShadow: DigiMamaShadows.softCard,
                     ),
                     child: Row(
@@ -324,19 +339,21 @@ class _CareJourneyScreenState extends ConsumerState<CareJourneyScreen> {
                                 child: LinearProgressIndicator(
                                   value: metrics.progress.clamp(0.08, 1.0),
                                   minHeight: 10,
-                                  backgroundColor:
-                                      Colors.white.withValues(alpha: 0.28),
+                                  backgroundColor: Colors.white.withValues(
+                                    alpha: 0.28,
+                                  ),
                                   valueColor:
                                       const AlwaysStoppedAnimation<Color>(
-                                    DigiMamaColors.butterCard,
-                                  ),
+                                        DigiMamaColors.butterCard,
+                                      ),
                                 ),
                               ),
                               const SizedBox(height: 8),
                               Row(
                                 children: [
                                   _MiniStatChip(
-                                    label: '$completedCount/${milestones.length}',
+                                    label:
+                                        '$completedCount/${milestones.length}',
                                     icon: Icons.check_circle_rounded,
                                   ),
                                   const SizedBox(width: 6),
@@ -352,6 +369,26 @@ class _CareJourneyScreenState extends ConsumerState<CareJourneyScreen> {
                       ],
                     ),
                   ),
+
+                  // What to do & eat this week (tracks the pregnancy week).
+                  if (showWeekCard) ...[
+                    const SizedBox(height: 14),
+                    _ThisWeekCard(
+                      strings: strings,
+                      guide: journey.guide,
+                      isBaby: journey.isPostpartum,
+                      prompt:
+                          ref.watch(userProfileProvider).stage ==
+                              MaternalStage.pregnant
+                          ? strings.howFarAlongPrompt
+                          : strings.howOldIsBaby,
+                      onChangeWeek: () => openPregnancyWeekScreen(
+                        context,
+                        onOpenJourney: () {},
+                      ),
+                      onOpenAsha: widget.onOpenAsha,
+                    ),
+                  ],
 
                   const SizedBox(height: 20),
 
@@ -393,15 +430,16 @@ class _CareJourneyScreenState extends ConsumerState<CareJourneyScreen> {
                             Flexible(
                               child: Semantics(
                                 button: true,
-                                label: item.title,
+                                label: tr(item.title),
                                 child: InkWell(
                                   onTap: () => _openMilestoneSheet(item),
                                   borderRadius: BorderRadius.circular(
                                     DigiMamaRadii.bentoCard,
                                   ),
                                   child: Container(
-                                    constraints:
-                                        const BoxConstraints(maxWidth: 256),
+                                    constraints: const BoxConstraints(
+                                      maxWidth: 256,
+                                    ),
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 14,
                                       vertical: 14,
@@ -431,16 +469,16 @@ class _CareJourneyScreenState extends ConsumerState<CareJourneyScreen> {
                                             color: isDone
                                                 ? DigiMamaColors.mintTop
                                                 : isNext
-                                                    ? DigiMamaColors.charcoal
-                                                    : DigiMamaColors.canvas,
+                                                ? DigiMamaColors.charcoal
+                                                : DigiMamaColors.canvas,
                                             shape: BoxShape.circle,
                                           ),
                                           child: Icon(
                                             isDone
                                                 ? Icons.check_rounded
                                                 : isNext
-                                                    ? Icons.play_arrow_rounded
-                                                    : Icons.lock_clock_outlined,
+                                                ? Icons.play_arrow_rounded
+                                                : Icons.lock_clock_outlined,
                                             color: isDone || isNext
                                                 ? Colors.white
                                                 : DigiMamaColors.textSubtle,
@@ -454,20 +492,21 @@ class _CareJourneyScreenState extends ConsumerState<CareJourneyScreen> {
                                                 CrossAxisAlignment.start,
                                             children: [
                                               Text(
-                                                item.title,
-                                                style: DigiMamaTypography
-                                                    .bodyMedium()
-                                                    .copyWith(
-                                                  fontWeight: FontWeight.w600,
-                                                ),
+                                                tr(item.title),
+                                                style:
+                                                    DigiMamaTypography.bodyMedium()
+                                                        .copyWith(
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                        ),
                                                 maxLines: 2,
                                                 overflow: TextOverflow.ellipsis,
                                               ),
                                               const SizedBox(height: 2),
                                               Text(
-                                                item.timingLabel,
-                                                style: DigiMamaTypography
-                                                    .caption(),
+                                                tr(item.timingLabel),
+                                                style:
+                                                    DigiMamaTypography.caption(),
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
                                               ),
@@ -504,7 +543,10 @@ class _CareJourneyScreenState extends ConsumerState<CareJourneyScreen> {
                         child: ElevatedButton.icon(
                           onPressed: () =>
                               widget.onSelectTab(DigiMamaNavTab.profile),
-                          icon: const Icon(Icons.directions_car_outlined, size: 18),
+                          icon: const Icon(
+                            Icons.directions_car_outlined,
+                            size: 18,
+                          ),
                           label: Text(strings.transportSupportBtn),
                         ),
                       ),
@@ -512,7 +554,10 @@ class _CareJourneyScreenState extends ConsumerState<CareJourneyScreen> {
                       Expanded(
                         child: ElevatedButton.icon(
                           onPressed: widget.onOpenAsha,
-                          icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
+                          icon: const Icon(
+                            Icons.chat_bubble_outline_rounded,
+                            size: 18,
+                          ),
                           label: Text(strings.askAsha),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: DigiMamaColors.lightMint,
@@ -557,11 +602,194 @@ class _MiniStatChip extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             label,
-            style: DigiMamaTypography.caption(color: Colors.white)
-                .copyWith(fontWeight: FontWeight.w600),
+            style: DigiMamaTypography.caption(
+              color: Colors.white,
+            ).copyWith(fontWeight: FontWeight.w600),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// "This week": what is usually done and eaten at the mother's current
+/// pregnancy week. Before she has chosen her week, asks her to.
+class _ThisWeekCard extends StatelessWidget {
+  const _ThisWeekCard({
+    required this.strings,
+    required this.guide,
+    required this.isBaby,
+    required this.prompt,
+    required this.onChangeWeek,
+    required this.onOpenAsha,
+  });
+
+  final AppStrings strings;
+  final PregnancyWeekGuide? guide;
+  final bool isBaby;
+  final String prompt;
+  final VoidCallback onChangeWeek;
+  final VoidCallback onOpenAsha;
+
+  @override
+  Widget build(BuildContext context) {
+    final g = guide;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(DigiMamaRadii.insightCard),
+        boxShadow: DigiMamaShadows.softCard,
+      ),
+      child: g == null
+          ? InkWell(
+              onTap: onChangeWeek,
+              child: Row(
+                children: [
+                  Image.asset(
+                    AshaMood.askingQuestion.assetPath,
+                    width: 56,
+                    height: 56,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(prompt, style: DigiMamaTypography.bodyMedium()),
+                  ),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: DigiMamaColors.primaryTeal,
+                  ),
+                ],
+              ),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        isBaby
+                            ? '${strings.thisWeekLabel.toUpperCase()} · '
+                                  '${strings.babyAge(g.week).toUpperCase()}'
+                            : '${strings.thisWeekLabel.toUpperCase()} · '
+                                  '${strings.weekLabel(g.week).toUpperCase()}',
+                        style: DigiMamaTypography.overline(
+                          color: DigiMamaColors.primaryTeal,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: onChangeWeek,
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(48, 40),
+                        foregroundColor: DigiMamaColors.primaryTeal,
+                      ),
+                      child: Text(strings.changeLabel),
+                    ),
+                  ],
+                ),
+                Text(
+                  g.headline,
+                  style: DigiMamaTypography.cardTitle().copyWith(fontSize: 19),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  g.babyUpdate,
+                  style: DigiMamaTypography.caption(
+                    color: DigiMamaColors.textMuted,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                _GuideList(
+                  title: strings.whatToDo,
+                  icon: Icons.check_circle_rounded,
+                  color: DigiMamaColors.mintBottom,
+                  items: g.todos,
+                ),
+                const SizedBox(height: 10),
+                _GuideList(
+                  title: strings.whatToEat,
+                  icon: Icons.restaurant_rounded,
+                  color: DigiMamaColors.butterHeadingAccent,
+                  items: g.foods,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  isBaby
+                      ? PostpartumWeekGuides.dangerSigns
+                      : pregnancyFoodsToAvoid,
+                  style: DigiMamaTypography.caption(),
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: onOpenAsha,
+                    icon: const Icon(
+                      Icons.chat_bubble_outline_rounded,
+                      size: 16,
+                    ),
+                    label: Text(tr('Ask Asha')),
+                    style: TextButton.styleFrom(
+                      foregroundColor: DigiMamaColors.primaryTeal,
+                      minimumSize: const Size(48, 44),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+class _GuideList extends StatelessWidget {
+  const _GuideList({
+    required this.title,
+    required this.icon,
+    required this.color,
+    required this.items,
+  });
+
+  final String title;
+  final IconData icon;
+  final Color color;
+  final List<String> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: DigiMamaTypography.bodyMedium(
+            color: DigiMamaColors.textHeading,
+          ).copyWith(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 6),
+        for (final item in items)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 1),
+                  child: Icon(icon, size: 17, color: color),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    item,
+                    style: DigiMamaTypography.body(
+                      color: DigiMamaColors.textBody,
+                    ).copyWith(fontSize: 13.5, height: 1.35),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }
