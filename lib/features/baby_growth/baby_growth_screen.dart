@@ -82,10 +82,9 @@ class _BabyGrowthScreenState extends ConsumerState<BabyGrowthScreen> {
               final w = double.tryParse(weightCtrl.text.trim());
               final h = double.tryParse(heightCtrl.text.trim());
               if (w == null || h == null || w <= 0 || h <= 0) return;
-              await ref.read(babyGrowthProvider.notifier).addRecord(
-                    weightKg: w,
-                    heightCm: h,
-                  );
+              await ref
+                  .read(babyGrowthProvider.notifier)
+                  .addRecord(weightKg: w, heightCm: h);
               _ashaController.celebrate();
               if (ctx.mounted) Navigator.of(ctx).pop();
             },
@@ -145,8 +144,9 @@ class _BabyGrowthScreenState extends ConsumerState<BabyGrowthScreen> {
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: DigiMamaColors.butterCard,
-                      borderRadius:
-                          BorderRadius.circular(DigiMamaRadii.insightCard),
+                      borderRadius: BorderRadius.circular(
+                        DigiMamaRadii.insightCard,
+                      ),
                       boxShadow: DigiMamaShadows.butterCard,
                     ),
                     child: Row(
@@ -165,8 +165,9 @@ class _BabyGrowthScreenState extends ConsumerState<BabyGrowthScreen> {
                                 babyAge != null
                                     ? babyAge.displayAge
                                     : 'Week ${metrics.completedWeeks}',
-                                style: DigiMamaTypography.heroTitle()
-                                    .copyWith(fontSize: 25),
+                                style: DigiMamaTypography.heroTitle().copyWith(
+                                  fontSize: 25,
+                                ),
                               ),
                               const SizedBox(height: 6),
                               Text(
@@ -183,12 +184,13 @@ class _BabyGrowthScreenState extends ConsumerState<BabyGrowthScreen> {
                                 child: LinearProgressIndicator(
                                   value: metrics.progress.clamp(0.08, 1.0),
                                   minHeight: 10,
-                                  backgroundColor:
-                                      Colors.white.withValues(alpha: 0.6),
+                                  backgroundColor: Colors.white.withValues(
+                                    alpha: 0.6,
+                                  ),
                                   valueColor:
                                       const AlwaysStoppedAnimation<Color>(
-                                    DigiMamaColors.primaryTeal,
-                                  ),
+                                        DigiMamaColors.primaryTeal,
+                                      ),
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -247,8 +249,9 @@ class _BabyGrowthScreenState extends ConsumerState<BabyGrowthScreen> {
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius:
-                          BorderRadius.circular(DigiMamaRadii.bentoCard),
+                      borderRadius: BorderRadius.circular(
+                        DigiMamaRadii.bentoCard,
+                      ),
                       boxShadow: DigiMamaShadows.softCard,
                     ),
                     child: Column(
@@ -258,8 +261,9 @@ class _BabyGrowthScreenState extends ConsumerState<BabyGrowthScreen> {
                           children: [
                             Text(
                               tr('Daily Movement'),
-                              style: DigiMamaTypography.bodyMedium()
-                                  .copyWith(fontWeight: FontWeight.w600),
+                              style: DigiMamaTypography.bodyMedium().copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                             Text(
                               '$_dailyKicks / 10',
@@ -281,8 +285,8 @@ class _BabyGrowthScreenState extends ConsumerState<BabyGrowthScreen> {
                                   backgroundColor: DigiMamaColors.canvas,
                                   valueColor:
                                       const AlwaysStoppedAnimation<Color>(
-                                    DigiMamaColors.mintTop,
-                                  ),
+                                        DigiMamaColors.mintTop,
+                                      ),
                                 ),
                               ),
                             ),
@@ -291,8 +295,9 @@ class _BabyGrowthScreenState extends ConsumerState<BabyGrowthScreen> {
                               onPressed: _logKick,
                               style: ElevatedButton.styleFrom(
                                 minimumSize: const Size(64, 42),
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 14),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                ),
                               ),
                               child: const Text('+1'),
                             ),
@@ -309,8 +314,9 @@ class _BabyGrowthScreenState extends ConsumerState<BabyGrowthScreen> {
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius:
-                          BorderRadius.circular(DigiMamaRadii.bentoCard),
+                      borderRadius: BorderRadius.circular(
+                        DigiMamaRadii.bentoCard,
+                      ),
                       boxShadow: DigiMamaShadows.softCard,
                     ),
                     child: Column(
@@ -321,8 +327,9 @@ class _BabyGrowthScreenState extends ConsumerState<BabyGrowthScreen> {
                           children: [
                             Text(
                               tr('Weight Curve (kg)'),
-                              style: DigiMamaTypography.bodyMedium()
-                                  .copyWith(fontWeight: FontWeight.w600),
+                              style: DigiMamaTypography.bodyMedium().copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                             TextButton(
                               onPressed: widget.onOpenAsha,
@@ -362,8 +369,9 @@ class _BabyGrowthScreenState extends ConsumerState<BabyGrowthScreen> {
                                     dotData: const FlDotData(show: true),
                                     belowBarData: BarAreaData(
                                       show: true,
-                                      color: DigiMamaColors.mintTop
-                                          .withValues(alpha: 0.25),
+                                      color: DigiMamaColors.mintTop.withValues(
+                                        alpha: 0.25,
+                                      ),
                                     ),
                                     spots: records
                                         .asMap()
@@ -396,8 +404,7 @@ class _BabyGrowthScreenState extends ConsumerState<BabyGrowthScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius:
-                            BorderRadius.circular(DigiMamaRadii.pill),
+                        borderRadius: BorderRadius.circular(DigiMamaRadii.pill),
                         boxShadow: DigiMamaShadows.softCard,
                       ),
                       child: Row(
@@ -405,8 +412,9 @@ class _BabyGrowthScreenState extends ConsumerState<BabyGrowthScreen> {
                         children: [
                           Text(
                             DateFormat('d MMM').format(rec.recordedAt),
-                            style: DigiMamaTypography.bodyMedium()
-                                .copyWith(fontWeight: FontWeight.w600),
+                            style: DigiMamaTypography.bodyMedium().copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                           Text(
                             '${rec.weightKg.toStringAsFixed(1)} kg · ${rec.heightCm.toStringAsFixed(1)} cm',

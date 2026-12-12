@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/design_system/digimama_icons.dart';
 import '../../core/design_system/digimama_widgets.dart';
@@ -534,7 +535,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               children: [
                                 Positioned(
                                   top: 4,
-                                  child: GestureDetector(
+                                  child: _FloatingVibrateMotion(
                                     onTap: isHealthStage
                                         ? widget.onOpenLearning
                                         : widget.onOpenBabyGrowth,
@@ -555,20 +556,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   Positioned(
                                     top: 0,
                                     right: 0,
-                                    child: DigiMamaFrostedStatCard(
-                                      value: completedVal,
-                                      labelLine1: completedLine1,
-                                      labelLine2: completedUnit,
-                                      badgeColor: DigiMamaColors.coralCircle,
-                                      badgeIcon: const Icon(
-                                        Icons.check_rounded,
-                                        size: 18,
-                                        color: DigiMamaColors.textHeading,
+                                    child: _FloatingVibrateMotion(
+                                      child: DigiMamaFrostedStatCard(
+                                        value: completedVal,
+                                        labelLine1: completedLine1,
+                                        labelLine2: completedUnit,
+                                        badgeColor: DigiMamaColors.coralCircle,
+                                        badgeIcon: const Icon(
+                                          Icons.check_rounded,
+                                          size: 18,
+                                          color: DigiMamaColors.textHeading,
+                                        ),
+                                        angleRadians: -6 * math.pi / 180,
+                                        onTap: () {
+                                          HapticFeedback.vibrate();
+                                          statTap();
+                                        },
+                                        semanticLabel:
+                                            '$completedVal $completedLine1 $completedUnit',
                                       ),
-                                      angleRadians: -6 * math.pi / 180,
-                                      onTap: statTap,
-                                      semanticLabel:
-                                          '$completedVal $completedLine1 $completedUnit',
                                     ),
                                   ),
                                 // Bottom-left tilted frosted card: 24 Remaining Weeks
@@ -576,19 +582,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   Positioned(
                                     bottom: 24,
                                     left: 0,
-                                    child: DigiMamaFrostedStatCard(
-                                      value: remainingVal,
-                                      labelLine1: remainingLine1,
-                                      labelLine2: remainingUnit,
-                                      badgeColor: DigiMamaColors.skyCircle,
-                                      badgeIcon: const FetusOutlineIcon(
-                                        size: 18,
-                                        color: DigiMamaColors.textHeading,
+                                    child: _FloatingVibrateMotion(
+                                      child: DigiMamaFrostedStatCard(
+                                        value: remainingVal,
+                                        labelLine1: remainingLine1,
+                                        labelLine2: remainingUnit,
+                                        badgeColor: DigiMamaColors.skyCircle,
+                                        badgeIcon: const FetusOutlineIcon(
+                                          size: 18,
+                                          color: DigiMamaColors.textHeading,
+                                        ),
+                                        angleRadians: 6 * math.pi / 180,
+                                        onTap: () {
+                                          HapticFeedback.vibrate();
+                                          statTap();
+                                        },
+                                        semanticLabel:
+                                            '$remainingVal $remainingLine1 $remainingUnit',
                                       ),
-                                      angleRadians: 6 * math.pi / 180,
-                                      onTap: statTap,
-                                      semanticLabel:
-                                          '$remainingVal $remainingLine1 $remainingUnit',
                                     ),
                                   ),
                               ],
@@ -669,6 +680,90 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           },
         ),
       ),
+    );
+  }
+}
+
+/// Gently floating bounce + press vibration wrapper shared by the fetus and
+/// the 16/24 stat cards so all three move in harmony at the exact same rate.
+class _FloatingVibrateMotion extends StatefulWidget {
+  const _FloatingVibrateMotion({required this.child, this.onTap});
+
+  final Widget child;
+  final VoidCallback? onTap;
+
+  @override
+  State<_FloatingVibrateMotion> createState() => _FloatingVibrateMotionState();
+}
+
+class _FloatingVibrateMotionState extends State<_FloatingVibrateMotion>
+    with TickerProviderStateMixin {
+  late final AnimationController _floatCtrl;
+  late final AnimationController _pressCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _floatCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 5600),
+    )..repeat();
+    _pressCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 220),
+    );
+  }
+
+  @override
+  void dispose() {
+    _floatCtrl.dispose();
+    _pressCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+
+    Widget content = AnimatedBuilder(
+      animation: Listenable.merge([_floatCtrl, _pressCtrl]),
+      builder: (context, child) {
+        final wave = reduceMotion
+            ? 0.0
+            : math.sin(_floatCtrl.value * 2 * math.pi);
+        final dy = -1.0 * wave;
+        final floatScale = 1.0 + 0.004 * wave;
+        final pressScale = 1.0 - 0.025 * _pressCtrl.value;
+
+        return Transform.translate(
+          offset: Offset(0, dy),
+          child: Transform.scale(
+            scale: floatScale * pressScale,
+            child: child,
+          ),
+        );
+      },
+      child: widget.child,
+    );
+
+    if (widget.onTap != null) {
+      content = GestureDetector(
+        onTap: () {
+          HapticFeedback.vibrate();
+          widget.onTap!();
+        },
+        child: content,
+      );
+    }
+
+    return Listener(
+      onPointerDown: (_) {
+        HapticFeedback.mediumImpact();
+        _pressCtrl.forward();
+      },
+      onPointerUp: (_) => _pressCtrl.reverse(),
+      onPointerCancel: (_) => _pressCtrl.reverse(),
+      child: content,
     );
   }
 }
@@ -909,32 +1004,6 @@ class _InsightArticleCard extends StatelessWidget {
                         Color(0xB3000000),
                       ],
                       stops: [0.0, 0.45, 1.0],
-                    ),
-                  ),
-                ),
-
-                // Top-left category pill
-                Positioned(
-                  top: 10,
-                  left: 10,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3.5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.88),
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                    child: Text(
-                      article.category.toUpperCase(),
-                      style: DigiMamaTypography.overline(
-                        color: DigiMamaColors.primaryTeal,
-                      ).copyWith(
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.6,
-                      ),
                     ),
                   ),
                 ),
