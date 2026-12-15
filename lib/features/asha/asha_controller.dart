@@ -55,6 +55,13 @@ class AshaController extends ChangeNotifier {
         _transientMood == AshaMood.milestoneCelebration) {
       return _transientMood!;
     }
+    // Preserve empathetic/urgent mood even while speaking so Asha never grins
+    // during urgent or concerned guidance.
+    if (_isSpeaking &&
+        (_transientMood == AshaMood.reassuring ||
+            _transientMood == AshaMood.sadConcerned)) {
+      return _transientMood!;
+    }
     if (_isSpeaking) return AshaMood.speaking;
     if (_isListening) return AshaMood.listening;
     if (_isThinking) return AshaMood.thinking;
@@ -157,6 +164,36 @@ class AshaController extends ChangeNotifier {
 
   void showSurprise({Duration duration = const Duration(milliseconds: 1800)}) {
     _setTransient(AshaMood.surprised, duration);
+  }
+
+  /// Applies a semantic mood returned by the AI companion service.
+  void applyAiMood(AshaMood? mood) {
+    if (mood == null) {
+      welcome();
+      return;
+    }
+    switch (mood) {
+      case AshaMood.reassuring:
+        reassure();
+      case AshaMood.sadConcerned:
+        showConcern();
+      case AshaMood.encouraging:
+        encourage();
+      case AshaMood.celebrating:
+        celebrate();
+      case AshaMood.milestoneCelebration:
+        celebrateMilestone();
+      case AshaMood.happyJump:
+        happyJump();
+      case AshaMood.pointToProgress:
+        pointToProgress();
+      case AshaMood.askingQuestion:
+        askQuestion();
+      case AshaMood.showingReminder:
+        showReminder();
+      default:
+        welcome();
+    }
   }
 
   void resetToIdle() {

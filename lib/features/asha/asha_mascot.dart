@@ -45,17 +45,58 @@ class _AshaMascotState extends State<AshaMascot> with TickerProviderStateMixin {
   static const List<String> _speakingFrames = [
     'assets/asha_poses/asha_welcome.png', // open happy mouth
     'assets/asha_poses/asha_showing_reminder.png', // small "o" mouth + point
-    'assets/asha_poses/asha_idle.png', // closed smile
+    'assets/asha_poses/asha_anim_wink_point.png', // winking & pointing with sparkles
     'assets/asha_poses/asha_asking_question.png', // mid-open mouth + open palms
+    'assets/asha_poses/asha_anim_giggle.png', // cheerful laugh
     'assets/asha_poses/asha_point_progress.png', // wide smile + gesture
+    'assets/asha_poses/asha_anim_curious.png', // warm head tilt
     'assets/asha_poses/asha_reassuring.png', // gentle open mouth + calm palm
   ];
 
-  /// Subtle idle blink/gesture micro-variation so Asha feels alive at rest.
+  /// Playful living idle animation sequence so Asha moves naturally on Ask Asha.
+  static const List<String> _idleFrames = [
+    'assets/asha_poses/asha_anim_skip.png',
+    'assets/asha_poses/asha_anim_giggle.png',
+    'assets/asha_poses/asha_anim_dance.png',
+    'assets/asha_poses/asha_anim_teddy.png',
+    'assets/asha_poses/asha_anim_wink_point.png',
+    'assets/asha_poses/asha_anim_hearts_jump.png',
+    'assets/asha_poses/asha_anim_sweet.png',
+    'assets/asha_poses/asha_anim_curious.png',
+    'assets/asha_poses/asha_welcome.png',
+  ];
+
+  /// Attentive listening micro-variations.
   static const List<String> _listeningFrames = [
     'assets/asha_poses/asha_listening.png',
+    'assets/asha_poses/asha_anim_curious.png',
+    'assets/asha_poses/asha_anim_sweet.png',
     'assets/asha_poses/asha_idle.png',
   ];
+
+  /// Thoughtful wondering loop while Asha prepares a reply.
+  static const List<String> _thinkingFrames = [
+    'assets/asha_poses/asha_thinking.png',
+    'assets/asha_poses/asha_anim_wonder.png',
+  ];
+
+  /// Extra full-body poses from the new animated character sheet.
+  static const List<String> _extraAnimAssets = [
+    'assets/asha_poses/asha_anim_skip.png',
+    'assets/asha_poses/asha_anim_giggle.png',
+    'assets/asha_poses/asha_anim_curious.png',
+    'assets/asha_poses/asha_anim_hearts_jump.png',
+    'assets/asha_poses/asha_anim_sweet.png',
+    'assets/asha_poses/asha_anim_wonder.png',
+    'assets/asha_poses/asha_anim_cry.png',
+    'assets/asha_poses/asha_anim_teddy.png',
+    'assets/asha_poses/asha_anim_wink_point.png',
+    'assets/asha_poses/asha_anim_dance.png',
+  ];
+
+  /// Short override pose triggered by interactive taps (e.g. teddy cuddle, dance).
+  String? _tapOverrideAsset;
+  Timer? _tapOverrideTimer;
 
   late final AnimationController _motionCtrl;
   late final AnimationController _jumpCtrl;
@@ -99,6 +140,10 @@ class _AshaMascotState extends State<AshaMascot> with TickerProviderStateMixin {
       for (final path in {
         ..._jumpFrames,
         ..._speakingFrames,
+        ..._idleFrames,
+        ..._listeningFrames,
+        ..._thinkingFrames,
+        ..._extraAnimAssets,
         for (final m in AshaMood.values) m.assetPath,
       }) {
         precacheImage(AssetImage(path), context);
@@ -153,6 +198,21 @@ class _AshaMascotState extends State<AshaMascot> with TickerProviderStateMixin {
           _speechFrameIndex = (_speechFrameIndex + 1) % _listeningFrames.length;
         });
       });
+    } else if (mood == AshaMood.thinking || mood == AshaMood.askingQuestion) {
+      _speechTimer = Timer.periodic(const Duration(milliseconds: 1100), (_) {
+        if (!mounted) return;
+        setState(() {
+          _speechFrameIndex = (_speechFrameIndex + 1) % _thinkingFrames.length;
+        });
+      });
+    } else if (mood == AshaMood.idle || mood == AshaMood.welcome) {
+      // Lively idle animations (skipping, giggling, dancing, teddy hug, hearts jump)
+      _speechTimer = Timer.periodic(const Duration(milliseconds: 1900), (_) {
+        if (!mounted) return;
+        setState(() {
+          _speechFrameIndex = (_speechFrameIndex + 1) % _idleFrames.length;
+        });
+      });
     } else {
       _speechFrameIndex = 0;
     }
@@ -168,9 +228,19 @@ class _AshaMascotState extends State<AshaMascot> with TickerProviderStateMixin {
     _burstCtrl.forward(from: 0.0);
   }
 
+  void _showTapPose(String assetPath, {bool hearts = false}) {
+    _tapOverrideTimer?.cancel();
+    setState(() => _tapOverrideAsset = assetPath);
+    _triggerBurst(hearts: hearts);
+    _tapOverrideTimer = Timer(const Duration(milliseconds: 2200), () {
+      if (mounted) setState(() => _tapOverrideAsset = null);
+    });
+  }
+
   @override
   void dispose() {
     _speechTimer?.cancel();
+    _tapOverrideTimer?.cancel();
     widget.controller.removeListener(_onChanged);
     _motionCtrl.dispose();
     _jumpCtrl.dispose();
@@ -181,26 +251,29 @@ class _AshaMascotState extends State<AshaMascot> with TickerProviderStateMixin {
   void _handleTap() {
     if (!widget.interactive) return;
     HapticFeedback.lightImpact();
-    _tapCycle = (_tapCycle + 1) % 6;
+    _tapCycle = (_tapCycle + 1) % 9;
     switch (_tapCycle) {
       case 0:
         widget.controller.happyJump();
         _triggerJumpSpin();
       case 1:
-        widget.controller.waveHello();
-        _triggerBurst();
+        _showTapPose('assets/asha_poses/asha_anim_hearts_jump.png', hearts: true);
       case 2:
+        _showTapPose('assets/asha_poses/asha_anim_teddy.png', hearts: true);
+      case 3:
+        _showTapPose('assets/asha_poses/asha_anim_dance.png');
+      case 4:
+        _showTapPose('assets/asha_poses/asha_anim_wink_point.png');
+      case 5:
+        _showTapPose('assets/asha_poses/asha_anim_giggle.png');
+      case 6:
         widget.controller.blowKiss();
         _triggerBurst(hearts: true);
-      case 3:
-        widget.controller.encourage();
-        _triggerBurst();
-      case 4:
+      case 7:
+        _showTapPose('assets/asha_poses/asha_anim_skip.png');
+      default:
         widget.controller.celebrate();
         _triggerJumpSpin(hearts: true);
-      default:
-        widget.controller.showSurprise();
-        _triggerBurst();
     }
     widget.onTap?.call();
   }
@@ -228,12 +301,38 @@ class _AshaMascotState extends State<AshaMascot> with TickerProviderStateMixin {
       return _jumpFrames[idx];
     }
 
+    if (_tapOverrideAsset != null) {
+      return _tapOverrideAsset!;
+    }
+
     if (!reduceMotion && mood == AshaMood.speaking) {
       return _speakingFrames[_speechFrameIndex % _speakingFrames.length];
     }
 
     if (!reduceMotion && mood == AshaMood.listening) {
       return _listeningFrames[_speechFrameIndex % _listeningFrames.length];
+    }
+
+    if (!reduceMotion &&
+        (mood == AshaMood.thinking || mood == AshaMood.askingQuestion)) {
+      return _thinkingFrames[_speechFrameIndex % _thinkingFrames.length];
+    }
+
+    if (!reduceMotion && (mood == AshaMood.idle || mood == AshaMood.welcome)) {
+      return _idleFrames[_speechFrameIndex % _idleFrames.length];
+    }
+
+    if (mood == AshaMood.celebrating || mood == AshaMood.milestoneCelebration) {
+      return 'assets/asha_poses/asha_anim_hearts_jump.png';
+    }
+    if (mood == AshaMood.reassuring) {
+      return 'assets/asha_poses/asha_anim_teddy.png';
+    }
+    if (mood == AshaMood.sadConcerned) {
+      return 'assets/asha_poses/asha_anim_cry.png';
+    }
+    if (mood == AshaMood.encouraging) {
+      return 'assets/asha_poses/asha_anim_wink_point.png';
     }
 
     return mood.assetPath;
@@ -262,11 +361,11 @@ class _AshaMascotState extends State<AshaMascot> with TickerProviderStateMixin {
               final twoPi = math.pi * 2;
               final wave = math.sin(t * twoPi);
 
-              double dy = -2.4 * wave;
-              double angle = 0.02 * wave;
-              double scaleX = 1.0 - 0.014 * wave;
-              double scaleY = 1.0 + 0.024 * wave;
-              double shadowScale = 1.0;
+              double dy = -4.2 * wave;
+              double angle = 0.035 * wave;
+              double scaleX = 1.0 - 0.02 * wave;
+              double scaleY = 1.0 + 0.032 * wave;
+              double shadowScale = 1.0 - 0.06 * wave.abs();
 
               if (!reduceMotion && _jumpCtrl.isAnimating) {
                 // Realistic crouch -> high parabolic arc -> cushioned landing

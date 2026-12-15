@@ -4,30 +4,26 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/localization/app_localizations.dart';
+import '../../core/localization/tr.dart';
 import '../../core/theme/digimama_colors.dart';
 import '../../core/theme/digimama_typography.dart';
 import '../../core/voice/voice_engine.dart';
 import '../../shared/providers/app_providers.dart';
 import 'asha_controller.dart';
 import 'asha_engine.dart';
-import 'asha_mascot.dart';
+import 'asha_living_sky_background.dart';
 import '../sos/sos_screen.dart';
-import '../../core/localization/tr.dart';
 
 /// Where the live call is in its turn-taking loop.
 enum LiveCallPhase { connecting, listening, thinking, speaking, muted, ended }
 
 /// Full-screen, hands-free live video call with Asha.
 ///
-/// The mother sees herself (front or back camera) with Asha as the caller in
-/// a floating tile. Asha greets her, listens, answers out loud and listens
-/// again, like a phone call. She can interrupt Asha, mute, flip or turn off
-/// the camera, or tap a topic. Danger signs surface a one-tap way to reach
-/// her care team.
-///
-/// Asha's answers come from the offline companion engine: she hears the
-/// mother but does not interpret the camera picture.
+/// - The mother speaks first as soon as the camera opens.
+/// - Tap Asha's floating video tile to expand Asha to full screen (moving your
+///   camera into the floating PiP tile); tap the PiP tile to swap back.
+/// - Asha appears with close-up animated facial reactions over a dynamic,
+///   time-of-day sky & drifting clouds background.
 class AshaLiveCallScreen extends ConsumerStatefulWidget {
   const AshaLiveCallScreen({super.key, this.enableCamera = true});
 
@@ -39,7 +35,91 @@ class AshaLiveCallScreen extends ConsumerStatefulWidget {
 }
 
 class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  static const List<String> _speakingFaces = [
+    'assets/asha_poses/asha_face_talk_1.png',
+    'assets/asha_poses/asha_face_talk_4.png',
+    'assets/asha_poses/asha_face_talk_5.png',
+    'assets/asha_poses/asha_face_talk_2.png',
+    'assets/asha_poses/asha_face_explain.png',
+    'assets/asha_poses/asha_face_talk_6.png',
+    'assets/asha_poses/asha_face_talk_3.png',
+    'assets/asha_poses/asha_face_talk_8.png',
+    'assets/asha_poses/asha_face_talk_7.png',
+    'assets/asha_poses/asha_face_thumbs_up.png',
+    'assets/asha_poses/asha_face_wink.png',
+  ];
+
+  static const List<String> _encouragingSpeakingFaces = [
+    'assets/asha_poses/asha_face_encourage.png',
+    'assets/asha_poses/asha_face_talk_4.png',
+    'assets/asha_poses/asha_face_thumbs_up.png',
+    'assets/asha_poses/asha_face_talk_6.png',
+    'assets/asha_poses/asha_face_cheer.png',
+    'assets/asha_poses/asha_face_wink.png',
+  ];
+
+  static const List<String> _celebratingSpeakingFaces = [
+    'assets/asha_poses/asha_face_joy.png',
+    'assets/asha_poses/asha_face_laugh.png',
+    'assets/asha_poses/asha_face_celebrate.png',
+    'assets/asha_poses/asha_face_cheer.png',
+    'assets/asha_poses/asha_face_talk_8.png',
+  ];
+
+  static const List<String> _reassuringSpeakingFaces = [
+    'assets/asha_poses/asha_face_concerned.png',
+    'assets/asha_poses/asha_face_empathy.png',
+    'assets/asha_poses/asha_face_reassure.png',
+    'assets/asha_poses/asha_face_talk_5.png',
+    'assets/asha_poses/asha_face_talk_1.png',
+  ];
+
+  static const List<String> _listeningFaces = [
+    'assets/asha_poses/asha_face_listen_1.png',
+    'assets/asha_poses/asha_face_idle.png',
+    'assets/asha_poses/asha_face_listen_2.png',
+    'assets/asha_poses/asha_face_listen_3.png',
+  ];
+
+  static const List<String> _thinkingFaces = [
+    'assets/asha_poses/asha_face_thinking.png',
+    'assets/asha_poses/asha_face_think_2.png',
+  ];
+
+  static const List<String> _allFaceAssets = [
+    'assets/asha_poses/asha_face_idle.png',
+    'assets/asha_poses/asha_face_wink.png',
+    'assets/asha_poses/asha_face_talk_1.png',
+    'assets/asha_poses/asha_face_surprised.png',
+    'assets/asha_poses/asha_face_thinking.png',
+    'assets/asha_poses/asha_face_talk_2.png',
+    'assets/asha_poses/asha_face_calm.png',
+    'assets/asha_poses/asha_face_talk_3.png',
+    'assets/asha_poses/asha_face_kiss.png',
+    'assets/asha_poses/asha_face_celebrate.png',
+    'assets/asha_poses/asha_face_concerned.png',
+    'assets/asha_poses/asha_face_wave.png',
+    'assets/asha_poses/asha_face_talk_4.png',
+    'assets/asha_poses/asha_face_talk_5.png',
+    'assets/asha_poses/asha_face_listen_1.png',
+    'assets/asha_poses/asha_face_blink.png',
+    'assets/asha_poses/asha_face_thumbs_up.png',
+    'assets/asha_poses/asha_face_think_2.png',
+    'assets/asha_poses/asha_face_reassure.png',
+    'assets/asha_poses/asha_face_joy.png',
+    'assets/asha_poses/asha_face_listen_2.png',
+    'assets/asha_poses/asha_face_explain.png',
+    'assets/asha_poses/asha_face_laugh.png',
+    'assets/asha_poses/asha_face_talk_6.png',
+    'assets/asha_poses/asha_face_listen_3.png',
+    'assets/asha_poses/asha_face_talk_7.png',
+    'assets/asha_poses/asha_face_encourage.png',
+    'assets/asha_poses/asha_face_cheer.png',
+    'assets/asha_poses/asha_face_talk_8.png',
+    'assets/asha_poses/asha_face_empathy.png',
+  ];
+
   late final VoiceEngineAdapter _voice;
   late final AshaController _asha;
   late final AnimationController _pulse;
@@ -47,7 +127,11 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
   CameraController? _camera;
   List<CameraDescription> _cameras = const [];
   bool _cameraOn = true;
+  bool _startingCamera = false;
   String? _cameraNote;
+
+  /// When true, Asha fills the full screen and the user's camera moves to PiP.
+  bool _ashaFullScreen = false;
 
   LiveCallPhase _phase = LiveCallPhase.connecting;
   bool _muted = false;
@@ -58,35 +142,86 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
 
   final Stopwatch _clock = Stopwatch();
   Timer? _clockTimer;
+  Timer? _faceTimer;
+  int _faceFrame = 0;
+  bool _precachedFaces = false;
   int _turn = 0; // guards async callbacks from stale turns
-  int _quickEmptyStops = 0; // mic sessions that ended at once, unheard
+  int _quickEmptyStops = 0;
   DateTime _listenStarted = DateTime.now();
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _voice = ref.read(voiceEngineProvider);
-    _asha = AshaController(defaultMood: AshaMood.welcome)..welcome();
+    _asha = AshaController(defaultMood: AshaMood.listening)..isListening = true;
     _pulse = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1400),
+      duration: const Duration(milliseconds: 1600),
     )..repeat();
     _clock.start();
     _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
     });
-    if (widget.enableCamera) {
-      _startCamera();
-    } else {
+    _faceTimer = Timer.periodic(const Duration(milliseconds: 175), (_) {
+      if (!mounted) return;
+      if (_phase == LiveCallPhase.speaking ||
+          _phase == LiveCallPhase.listening ||
+          _phase == LiveCallPhase.thinking ||
+          _phase == LiveCallPhase.connecting) {
+        setState(() => _faceFrame++);
+      }
+    });
+    if (!widget.enableCamera) {
       _cameraOn = false;
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) => _greet());
+    // Sequence camera setup first so Android doesn't collide CAMERA + RECORD_AUDIO,
+    // wait briefly for Android's audio/camera HAL to settle, then start listening
+    // so the mother speaks first!
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (widget.enableCamera) {
+        await _startCamera();
+        await Future<void>.delayed(const Duration(milliseconds: 350));
+      }
+      if (mounted && _phase != LiveCallPhase.ended) {
+        await _listen();
+      }
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_precachedFaces) {
+      _precachedFaces = true;
+      for (final asset in _allFaceAssets) {
+        precacheImage(AssetImage(asset), context);
+      }
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!widget.enableCamera || !_cameraOn) return;
+    // Only release camera on actual backgrounding (paused), NOT on inactive
+    // (which fires during Android's Microphone permission popup!).
+    if (state == AppLifecycleState.paused) {
+      final old = _camera;
+      _camera = null;
+      old?.dispose();
+    } else if (state == AppLifecycleState.resumed &&
+        _camera == null &&
+        !_startingCamera) {
+      unawaited(_startCamera());
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _turn++;
     _clockTimer?.cancel();
+    _faceTimer?.cancel();
     _voice.stopListening();
     _voice.stopSpeaking();
     _camera?.dispose();
@@ -98,6 +233,8 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
   // ---------------------------------------------------------------- camera
 
   Future<void> _startCamera({CameraDescription? use}) async {
+    if (_startingCamera) return;
+    _startingCamera = true;
     try {
       if (_cameras.isEmpty) _cameras = await availableCameras();
       if (!mounted || !_cameraOn) return;
@@ -112,29 +249,52 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
             orElse: () => _cameras.first,
           );
       final old = _camera;
+      if (old != null) {
+        // Detach the old CameraPreview from the widget tree BEFORE disposing it,
+        // and release Android's Camera2 HAL before opening the next lens so
+        // switching front <-> back never crashes or deadlocks the screen.
+        if (mounted) {
+          setState(() {
+            _camera = null;
+            _cameraNote = tr('Switching camera…');
+          });
+        } else {
+          _camera = null;
+        }
+        try {
+          await old.dispose();
+        } catch (_) {}
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        if (!mounted || !_cameraOn) return;
+      }
+
       final controller = CameraController(
         description,
         ResolutionPreset.medium,
-        enableAudio: false, // the microphone is used for talking to Asha
+        enableAudio: false,
       );
       await controller.initialize();
       if (!mounted || !_cameraOn) {
-        await controller.dispose();
+        try {
+          await controller.dispose();
+        } catch (_) {}
         return;
       }
       setState(() {
         _camera = controller;
         _cameraNote = null;
       });
-      await old?.dispose();
     } catch (_) {
       if (mounted) {
         setState(() => _cameraNote = tr('Camera is off or not allowed.'));
       }
+    } finally {
+      _startingCamera = false;
     }
   }
 
   Future<void> _flipCamera() async {
+    if (_startingCamera || !_cameraOn) return;
     final current = _camera?.description;
     if (_cameras.length < 2 || current == null) return;
     final next = _cameras.firstWhere(
@@ -145,38 +305,32 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
   }
 
   Future<void> _toggleCamera() async {
+    if (_startingCamera) return;
     if (_cameraOn) {
       final old = _camera;
       setState(() {
         _cameraOn = false;
         _camera = null;
       });
-      await old?.dispose();
+      try {
+        await old?.dispose();
+      } catch (_) {}
     } else {
       setState(() => _cameraOn = true);
       if (widget.enableCamera) await _startCamera();
     }
   }
 
-  // ------------------------------------------------------------ voice loop
-
-  Future<void> _greet() async {
-    final name = ref.read(userProfileProvider).preferredName.trim();
-    final who = name.isEmpty ? 'Mama' : name;
-    final greeting = switch (ref.read(appLanguageProvider)) {
-      AppLanguage.en =>
-        'Hi $who, I\'m here with you. How are you and the baby feeling today?',
-      AppLanguage.sw =>
-        'Habari $who, niko hapa nawe. Wewe na mtoto mnajisikiaje leo?',
-      AppLanguage.lg =>
-        'Oli otya $who, ndi wano naawe. Ggwe n\'omwana muwulira mutya leero?',
-    };
-    await _say(greeting, mood: _asha.waveHello);
+  void _toggleFullScreenSwap() {
+    setState(() => _ashaFullScreen = !_ashaFullScreen);
   }
+
+  // ------------------------------------------------------------ voice loop
 
   Future<void> _say(String text, {void Function()? mood}) async {
     final turn = ++_turn;
     await _voice.stopListening();
+    await Future<void>.delayed(const Duration(milliseconds: 200));
     if (!mounted || turn != _turn) return;
     mood?.call();
     _asha.isSpeaking = true;
@@ -202,6 +356,7 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
     _listenStarted = DateTime.now();
     setState(() {
       _phase = LiveCallPhase.listening;
+      _micUnavailable = false;
       _userCaption = '';
     });
     final started = await _voice.startListening(
@@ -216,15 +371,12 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
         setState(() => _micUnavailable = true);
       },
       onDone: () {
-        // Silence: keep the line open and listen again.
         if (!mounted || turn != _turn) return;
         if (_userCaption.trim().isNotEmpty) {
           _quickEmptyStops = 0;
           _handleUtterance(_userCaption);
           return;
         }
-        // A session that ends almost at once means the mic is failing
-        // (e.g. permission denied); stop retrying after a few.
         final quick =
             DateTime.now().difference(_listenStarted) <
             const Duration(seconds: 1);
@@ -252,6 +404,7 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
   }) async {
     final turn = ++_turn;
     await _voice.stopListening();
+    await Future<void>.delayed(const Duration(milliseconds: 200));
     if (!mounted || turn != _turn) return;
     _asha.isListening = false;
     _asha.isThinking = true;
@@ -269,11 +422,14 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
     if (!mounted || turn != _turn) return;
     _asha.isThinking = false;
     setState(() => _urgent = reply.isUrgent || reply.suggestCare);
+    final aiMood = ref.read(ashaChatStatusProvider).lastMood;
     final lower = words.toLowerCase();
     await _say(
       reply.text,
       mood: reply.isUrgent
           ? _asha.reassure
+          : aiMood != null
+          ? () => _asha.applyAiMood(aiMood)
           : (lower.contains('pain') || lower.contains('tired'))
           ? _asha.showConcern
           : (lower.contains('baby') || lower.contains('week'))
@@ -282,12 +438,8 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
     );
   }
 
-  /// Tap Asha (or "Interrupt") while she talks: stop and listen.
   Future<void> _interrupt() async {
-    if (_phase != LiveCallPhase.speaking) {
-      _asha.happyJump();
-      return;
-    }
+    if (_phase != LiveCallPhase.speaking) return;
     final turn = ++_turn;
     await _voice.stopSpeaking();
     if (!mounted || turn != _turn) return;
@@ -305,13 +457,12 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
       if (_phase == LiveCallPhase.listening) {
         setState(() => _phase = LiveCallPhase.muted);
       }
-    } else if (_phase == LiveCallPhase.muted) {
+    } else if (_phase == LiveCallPhase.muted || _micUnavailable) {
+      _quickEmptyStops = 0;
       _listen();
     }
   }
 
-  /// Hang up immediately; voice shutdown finishes in the background
-  /// (dispose also stops it).
   void _endCall() {
     if (_phase == LiveCallPhase.ended) return;
     _turn++;
@@ -322,7 +473,6 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
     Navigator.of(context).maybePop();
   }
 
-  /// Emergency help stays one tap away during the call.
   Future<void> _openSos() async {
     _turn++;
     await _voice.stopListening();
@@ -349,13 +499,75 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
 
   String get _statusText => switch (_phase) {
     LiveCallPhase.connecting => tr('Connecting…'),
-    LiveCallPhase.listening =>
-      _micUnavailable ? tr('Mic unavailable · tap a topic') : tr('Listening…'),
+    LiveCallPhase.listening => _micUnavailable
+        ? tr('Mic unavailable · tap a topic')
+        : tr('Go ahead, speak to Asha…'),
     LiveCallPhase.thinking => tr('Asha is thinking…'),
-    LiveCallPhase.speaking => tr('Asha is speaking · tap her to interrupt'),
+    LiveCallPhase.speaking => tr('Asha is speaking'),
     LiveCallPhase.muted => tr('You are muted'),
     LiveCallPhase.ended => tr('Call ended'),
   };
+
+  /// Selects the live close-up facial reaction sprite matching Asha's phase & mood.
+  String _currentFaceAsset() {
+    final mood = _asha.currentMood;
+    if (_phase == LiveCallPhase.connecting) {
+      return 'assets/asha_poses/asha_face_wave.png';
+    }
+    if (_phase == LiveCallPhase.thinking) {
+      return _thinkingFaces[(_faceFrame ~/ 4) % _thinkingFaces.length];
+    }
+    if (_phase == LiveCallPhase.speaking) {
+      if (_urgent ||
+          mood == AshaMood.reassuring ||
+          mood == AshaMood.sadConcerned) {
+        return _reassuringSpeakingFaces[_faceFrame %
+            _reassuringSpeakingFaces.length];
+      }
+      if (mood == AshaMood.celebrating ||
+          mood == AshaMood.milestoneCelebration ||
+          mood == AshaMood.happyJump) {
+        return _celebratingSpeakingFaces[_faceFrame %
+            _celebratingSpeakingFaces.length];
+      }
+      if (mood == AshaMood.encouraging || mood == AshaMood.pointToProgress) {
+        return _encouragingSpeakingFaces[_faceFrame %
+            _encouragingSpeakingFaces.length];
+      }
+      return _speakingFaces[_faceFrame % _speakingFaces.length];
+    }
+    if (mood == AshaMood.sadConcerned || _urgent) {
+      return (_faceFrame ~/ 8).isEven
+          ? 'assets/asha_poses/asha_face_concerned.png'
+          : 'assets/asha_poses/asha_face_empathy.png';
+    }
+    if (mood == AshaMood.celebrating || mood == AshaMood.happyJump) {
+      return (_faceFrame ~/ 6).isEven
+          ? 'assets/asha_poses/asha_face_joy.png'
+          : 'assets/asha_poses/asha_face_cheer.png';
+    }
+    if (mood == AshaMood.encouraging) {
+      return (_faceFrame ~/ 8).isEven
+          ? 'assets/asha_poses/asha_face_thumbs_up.png'
+          : 'assets/asha_poses/asha_face_encourage.png';
+    }
+    if (mood == AshaMood.blowingKiss) {
+      return 'assets/asha_poses/asha_face_kiss.png';
+    }
+    // Brief friendly wave right when the call opens
+    if (_faceFrame < 10) {
+      return 'assets/asha_poses/asha_face_wave.png';
+    }
+    // Natural blink every ~3 seconds while listening attentively
+    if (_faceFrame % 18 == 0) {
+      return 'assets/asha_poses/asha_face_blink.png';
+    }
+    if (_faceFrame % 29 == 0) {
+      return 'assets/asha_poses/asha_face_calm.png';
+    }
+    // Gentle attentive listening posture changes every ~2 seconds
+    return _listeningFaces[(_faceFrame ~/ 12) % _listeningFaces.length];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -373,39 +585,51 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
       body: Stack(
         fit: StackFit.expand,
         children: [
-          _buildCameraLayer(),
-          // Legibility gradients top & bottom
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0x99000000),
-                  Color(0x00000000),
-                  Color(0x00000000),
-                  Color(0xCC000000),
-                ],
-                stops: [0.0, 0.22, 0.5, 1.0],
+          // 1. Full-screen stage: either User Camera OR Asha over Dynamic Sky
+          if (_ashaFullScreen)
+            GestureDetector(
+              onTap: _phase == LiveCallPhase.speaking ? _interrupt : null,
+              child: _buildAshaVideoStage(fullScreen: true),
+            )
+          else
+            _buildCameraLayer(),
+
+          // Subtle legibility gradients top & bottom
+          const IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0x88000000),
+                    Color(0x00000000),
+                    Color(0x00000000),
+                    Color(0xB8000000),
+                  ],
+                  stops: [0.0, 0.22, 0.55, 1.0],
+                ),
               ),
             ),
           ),
+
           SafeArea(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _buildTopBar(),
                 const SizedBox(height: 10),
+                // 2. Floating PiP tile (tap to swap full-screen <-> PiP!)
                 Align(
                   alignment: Alignment.centerRight,
                   child: Padding(
                     padding: const EdgeInsets.only(right: 14),
-                    child: _buildAshaTile(),
+                    child: _buildPipTile(),
                   ),
                 ),
                 const Spacer(),
                 _buildCaptions(),
-                if (_micUnavailable) ...[
+                if (_micUnavailable || _phase == LiveCallPhase.muted) ...[
                   const SizedBox(height: 10),
                   _buildTopics(topics),
                 ],
@@ -420,18 +644,169 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
     );
   }
 
-  Widget _buildCameraLayer() {
+  /// Dynamic-background Asha video feed (used both in PiP tile and Full Screen).
+  Widget _buildAshaVideoStage({required bool fullScreen}) {
+    final faceAsset = _currentFaceAsset();
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // Live time-of-day sky & drifting clouds behind Asha
+        const AshaLivingSkyBackground(),
+        // Animated close-up facial reaction
+        AnimatedBuilder(
+          animation: _pulse,
+          builder: (context, child) {
+            final wave = math.sin(_pulse.value * 2 * math.pi);
+            final speakingBob = _phase == LiveCallPhase.speaking
+                ? -4.5 * math.sin(_pulse.value * 4 * math.pi).abs()
+                : -2.5 * wave;
+            final scale = _phase == LiveCallPhase.speaking
+                ? 1.0 + 0.025 * math.sin(_pulse.value * 4 * math.pi).abs()
+                : 1.0 + 0.012 * wave;
+            return Align(
+              alignment: fullScreen
+                  ? const Alignment(0, 0.12)
+                  : Alignment.bottomCenter,
+              child: Transform.translate(
+                offset: Offset(0, speakingBob),
+                child: Transform.scale(scale: scale, child: child),
+              ),
+            );
+          },
+          child: Image.asset(
+            faceAsset,
+            width: fullScreen ? 320 : 128,
+            height: fullScreen ? 320 : 128,
+            fit: BoxFit.contain,
+            gaplessPlayback: true,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPipTile() {
+    final active =
+        _phase == LiveCallPhase.speaking || _phase == LiveCallPhase.listening;
+    return Semantics(
+      button: true,
+      label: _ashaFullScreen
+          ? tr('Switch back to your camera')
+          : tr('Tap to make Asha full screen'),
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: _toggleFullScreenSwap,
+        child: AnimatedBuilder(
+          animation: _pulse,
+          builder: (context, child) {
+            final glow = active ? 0.35 + 0.30 * _pulse.value : 0.18;
+            return Container(
+              width: 132,
+              height: 176,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: _phase == LiveCallPhase.speaking && !_ashaFullScreen
+                      ? Colors.white
+                      : Colors.white.withValues(alpha: 0.65),
+                  width: _phase == LiveCallPhase.speaking && !_ashaFullScreen
+                      ? 2.8
+                      : 1.5,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: DigiMamaColors.mintTop.withValues(alpha: glow),
+                    blurRadius: 22,
+                    spreadRadius: 1,
+                  ),
+                ],
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: child,
+            );
+          },
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (_ashaFullScreen)
+                _buildCameraLayer(compact: true)
+              else
+                _buildAshaVideoStage(fullScreen: false),
+              // Subtle expand/swap icon top-right
+              Positioned(
+                top: 8,
+                right: 8,
+                child: Container(
+                  padding: const EdgeInsets.all(5),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.38),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.open_in_full_rounded,
+                    size: 13,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+              // Bottom name + voice bars
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 5),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        Colors.black.withValues(alpha: 0.6),
+                      ],
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        _ashaFullScreen ? tr('You') : 'Asha',
+                        style: DigiMamaTypography.caption(
+                          color: Colors.white,
+                        ).copyWith(fontWeight: FontWeight.w700, fontSize: 11.5),
+                      ),
+                      if (!_ashaFullScreen) ...[
+                        const SizedBox(width: 6),
+                        _VoiceBars(
+                          animation: _pulse,
+                          active: _phase == LiveCallPhase.speaking,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCameraLayer({bool compact = false}) {
     final camera = _camera;
-    if (_cameraOn && camera != null && camera.value.isInitialized) {
+    if (_cameraOn &&
+        camera != null &&
+        camera.value.isInitialized &&
+        !camera.value.hasError) {
       final size = camera.value.previewSize;
       return ClipRect(
         child: FittedBox(
           fit: BoxFit.cover,
           child: SizedBox(
-            // previewSize is landscape; swap for portrait phones.
             width: size == null ? 1 : math.min(size.width, size.height),
             height: size == null ? 1 : math.max(size.width, size.height),
-            child: CameraPreview(camera),
+            child: CameraPreview(camera, key: ValueKey(camera.cameraId)),
           ),
         ),
       );
@@ -451,15 +826,37 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
             Icon(
               Icons.videocam_off_rounded,
               color: Colors.white.withValues(alpha: 0.6),
-              size: 40,
+              size: compact ? 26 : 40,
             ),
-            const SizedBox(height: 8),
-            Text(
-              _cameraOn ? (_cameraNote ?? tr('Starting camera…')) : tr('Camera off'),
-              style: DigiMamaTypography.caption(
-                color: Colors.white.withValues(alpha: 0.75),
+            if (!compact) ...[
+              const SizedBox(height: 8),
+              Text(
+                _cameraOn
+                    ? (_cameraNote ?? tr('Starting camera…'))
+                    : tr('Camera off'),
+                style: DigiMamaTypography.caption(
+                  color: Colors.white.withValues(alpha: 0.75),
+                ),
               ),
-            ),
+              if (_cameraOn && _cameraNote != null && widget.enableCamera) ...[
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    setState(() => _cameraNote = null);
+                    _startCamera();
+                  },
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    side: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.5),
+                    ),
+                    shape: const StadiumBorder(),
+                  ),
+                  icon: const Icon(Icons.refresh_rounded, size: 16),
+                  label: Text(tr('Retry camera')),
+                ),
+              ],
+            ],
           ],
         ),
       ),
@@ -509,92 +906,6 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
     );
   }
 
-  Widget _buildAshaTile() {
-    final active =
-        _phase == LiveCallPhase.speaking || _phase == LiveCallPhase.listening;
-    return Semantics(
-      button: true,
-      label: _phase == LiveCallPhase.speaking
-          ? tr('Interrupt Asha')
-          : tr('Asha on the call'),
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: _interrupt,
-        child: AnimatedBuilder(
-          animation: _pulse,
-          builder: (context, child) {
-            final glow = active ? 0.35 + 0.35 * _pulse.value : 0.2;
-            return Container(
-              width: 140,
-              height: 184,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [DigiMamaColors.mintTop, DigiMamaColors.primaryTeal],
-                ),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: _phase == LiveCallPhase.speaking
-                      ? Colors.white
-                      : Colors.white.withValues(alpha: 0.5),
-                  width: _phase == LiveCallPhase.speaking ? 3 : 1.5,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: DigiMamaColors.mintTop.withValues(alpha: glow),
-                    blurRadius: 24,
-                    spreadRadius: 2,
-                  ),
-                ],
-              ),
-              child: child,
-            );
-          },
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(6, 6, 6, 26),
-                  // IgnorePointer: the mascot's own tap handler would otherwise win
-                  // the gesture and block "tap to interrupt".
-                  child: IgnorePointer(
-                    child: AshaMascot(
-                      controller: _asha,
-                      size: 132,
-                      interactive: false,
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 6,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      tr('Asha'),
-                      style: DigiMamaTypography.caption(
-                        color: Colors.white,
-                      ).copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(width: 6),
-                    _VoiceBars(
-                      animation: _pulse,
-                      active: _phase == LiveCallPhase.speaking,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildCaptions() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -612,14 +923,51 @@ class _AshaLiveCallScreenState extends ConsumerState<AshaLiveCallScreen>
             ),
           if (_ashaCaption.isNotEmpty) ...[
             const SizedBox(height: 8),
-            _CaptionBubble(speaker: tr('Asha'), text: _ashaCaption, light: true),
+            _CaptionBubble(speaker: 'Asha', text: _ashaCaption, light: true),
+          ],
+          if (_phase == LiveCallPhase.listening &&
+              _userCaption.isEmpty &&
+              _ashaCaption.isEmpty &&
+              !_micUnavailable) ...[
+            Text(
+              tr('Speak to Asha…'),
+              textAlign: TextAlign.center,
+              style: DigiMamaTypography.caption(
+                color: Colors.white.withValues(alpha: 0.85),
+              ).copyWith(fontWeight: FontWeight.w600),
+            ),
           ],
           if (_micUnavailable) ...[
             const SizedBox(height: 8),
             Text(
-              tr('I can\'t hear you on this device. Tap a topic below and I\'ll answer.'),
+              tr(
+                'Mic paused or unavailable. Tap Retry mic or pick a topic below.',
+              ),
               textAlign: TextAlign.center,
               style: DigiMamaTypography.caption(color: Colors.white70),
+            ),
+            const SizedBox(height: 8),
+            Center(
+              child: OutlinedButton.icon(
+                onPressed: () {
+                  _quickEmptyStops = 0;
+                  _muted = false;
+                  _listen();
+                },
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: BorderSide(
+                    color: Colors.white.withValues(alpha: 0.55),
+                  ),
+                  shape: const StadiumBorder(),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 6,
+                  ),
+                ),
+                icon: const Icon(Icons.mic_rounded, size: 16),
+                label: Text(tr('Retry mic')),
+              ),
             ),
           ],
         ],
@@ -858,7 +1206,7 @@ class _SosPill extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             child: Text(
-              highlight ? tr('SOS · get help') : tr('SOS'),
+              highlight ? tr('SOS · get help') : 'SOS',
               style: DigiMamaTypography.caption(
                 color: Colors.white,
               ).copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.4),

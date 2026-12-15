@@ -53,25 +53,25 @@ class _AshaScreenState extends ConsumerState<AshaScreen> {
   void initState() {
     super.initState();
     _voiceEngine = ref.read(voiceEngineProvider);
-    _ashaController = AshaController(defaultMood: AshaMood.waveHello)
-      ..waveHello();
+    // Start in idle so AshaMascot immediately plays her living animation loop
+    // (skipping, giggling, dancing, hugging teddy, winking, hearts jump).
+    _ashaController = AshaController(defaultMood: AshaMood.idle);
 
-    // Autonomous lively motion loop: wave -> happy jump -> ask question
-    _livelyTimer = Timer.periodic(const Duration(milliseconds: 3600), (_) {
+    // Occasional celebratory jump-spin while idle so Asha feels extra alive
+    _livelyTimer = Timer.periodic(const Duration(seconds: 12), (_) {
       if (!mounted) return;
       if (_voiceState == VoiceInteractionState.listening ||
           _voiceState == VoiceInteractionState.processing ||
           _speakingMessageId != null) {
         return;
       }
-      _livelyStep = (_livelyStep + 1) % 3;
-      switch (_livelyStep) {
-        case 0:
-          _ashaController.waveHello();
-        case 1:
-          _ashaController.happyJump();
-        default:
-          _ashaController.askQuestion();
+      final lastMsg = ref.read(ashaChatProvider).lastOrNull;
+      if (lastMsg?.isUrgent == true) return;
+      _livelyStep = (_livelyStep + 1) % 2;
+      if (_livelyStep == 0) {
+        _ashaController.happyJump();
+      } else {
+        _ashaController.celebrate();
       }
     });
 
@@ -114,6 +114,7 @@ class _AshaScreenState extends ConsumerState<AshaScreen> {
     String text, {
     String? presetReply,
     bool presetSuggestCare = false,
+    bool autoSpeak = true,
   }) async {
     final cleaned = text.trim();
     if (cleaned.isEmpty) return;
@@ -132,9 +133,12 @@ class _AshaScreenState extends ConsumerState<AshaScreen> {
 
     if (!mounted) return;
     _ashaController.isThinking = false;
+    final aiMood = ref.read(ashaChatStatusProvider).lastMood;
     final lower = cleaned.toLowerCase();
     if (reply.isUrgent) {
       _ashaController.reassure();
+    } else if (aiMood != null) {
+      _ashaController.applyAiMood(aiMood);
     } else if (lower.contains('pain') ||
         lower.contains('tired') ||
         lower.contains('sad')) {
@@ -151,7 +155,7 @@ class _AshaScreenState extends ConsumerState<AshaScreen> {
 
     setState(() => _voiceState = VoiceInteractionState.completed);
 
-    if (ref.read(userProfileProvider).spokenGuidanceEnabled) {
+    if (autoSpeak && ref.read(userProfileProvider).spokenGuidanceEnabled) {
       await _toggleSpeak(reply.id, reply.text);
     }
   }
@@ -188,6 +192,9 @@ class _AshaScreenState extends ConsumerState<AshaScreen> {
             _statusNote = null;
           }
         });
+        if (isFinal && words.trim().isNotEmpty) {
+          unawaited(_send(words, autoSpeak: true));
+        }
       },
       onError: (err) {
         if (!mounted) return;
@@ -519,6 +526,7 @@ class _AshaScreenState extends ConsumerState<AshaScreen> {
   @override
   Widget build(BuildContext context) {
     final messages = ref.watch(ashaChatProvider);
+    final chatStatus = ref.watch(ashaChatStatusProvider);
     final profile = ref.watch(userProfileProvider);
     final language = ref.watch(appLanguageProvider);
     final metrics = ref.watch(pregnancyMetricsProvider);
@@ -528,14 +536,16 @@ class _AshaScreenState extends ConsumerState<AshaScreen> {
     final isSpeaking = _speakingMessageId != null;
     final activePeriod = _skyOverride ?? SkyPeriod.fromDateTime(DateTime.now());
 
-    final liveSpeechText = _statusNote ??
-        lastAshaMsg?.text ??
-        _dynamicGreeting(
-          rawName: profile.preferredName,
-          period: activePeriod,
-          language: language,
-          week: metrics.completedWeeks,
-        );
+    final liveSpeechText = chatStatus.isLoading
+        ? tr('Asha is thinking…')
+        : _statusNote ??
+            lastAshaMsg?.text ??
+            _dynamicGreeting(
+              rawName: profile.preferredName,
+              period: activePeriod,
+              language: language,
+              week: metrics.completedWeeks,
+            );
 
     return Scaffold(
       backgroundColor: activePeriod == SkyPeriod.night
@@ -703,6 +713,65 @@ class _AshaScreenState extends ConsumerState<AshaScreen> {
                                   text: liveSpeechText,
                                   isUrgent: lastAshaMsg?.isUrgent == true,
                                 ),
+                                if (!chatStatus.isLoading &&
+                                    chatStatus.suggestedMemory != null) ...[
+                                  const SizedBox(height: 10),
+                                  InkWell(
+                                    onTap: () async {
+                                      final note = chatStatus.suggestedMemory!;
+                                      await ref
+                                          .read(ashaMemoriesProvider.notifier)
+                                          .addMemory(
+                                            category: 'note',
+                                            content: note,
+                                          );
+                                      ref
+                                          .read(ashaChatStatusProvider.notifier)
+                                          .state = chatStatus.copyWith(
+                                        clearSuggestedMemory: true,
+                                      );
+                                      _ashaController.happyJump();
+                                    },
+                                    borderRadius: BorderRadius.circular(99),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 6,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.black.withValues(
+                                          alpha: 0.28,
+                                        ),
+                                        borderRadius: BorderRadius.circular(99),
+                                        border: Border.all(
+                                          color: Colors.white.withValues(
+                                            alpha: 0.45,
+                                          ),
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const Icon(
+                                            Icons.bookmark_add_outlined,
+                                            size: 14,
+                                            color: Colors.white,
+                                          ),
+                                          const SizedBox(width: 6),
+                                          Text(
+                                            tr('Save to Asha\'s Notebook'),
+                                            style: DigiMamaTypography.caption(
+                                              color: Colors.white,
+                                            ).copyWith(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
                                 if (lastAshaMsg?.suggestCare == true) ...[
                                   const SizedBox(height: 10),
                                   SizedBox(
