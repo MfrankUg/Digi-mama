@@ -11,7 +11,9 @@ import '../../core/offline/hybrid_connectivity.dart';
 import '../../core/offline/sync_service.dart';
 import '../../core/security/secure_vault_service.dart';
 import '../../core/voice/voice_engine.dart';
+import '../../features/asha/asha_controller.dart';
 import '../../features/asha/asha_engine.dart';
+import '../../features/asha/asha_memory_retriever.dart';
 import '../../features/asha/online_asha_client.dart';
 import '../models/maternal_models.dart';
 
@@ -335,6 +337,47 @@ final hydrationCupsProvider = StateNotifierProvider<HydrationNotifier, int>((
 });
 
 // --- Asha Conversation ---
+class AshaChatStatus {
+  const AshaChatStatus({
+    this.isLoading = false,
+    this.lastReplyFromOnlineAi = false,
+    this.lastMood,
+    this.suggestedMemory,
+    this.statusNote,
+  });
+
+  final bool isLoading;
+  final bool lastReplyFromOnlineAi;
+  final AshaMood? lastMood;
+  final String? suggestedMemory;
+  final String? statusNote;
+
+  AshaChatStatus copyWith({
+    bool? isLoading,
+    bool? lastReplyFromOnlineAi,
+    AshaMood? lastMood,
+    String? suggestedMemory,
+    bool clearSuggestedMemory = false,
+    String? statusNote,
+    bool clearStatusNote = false,
+  }) {
+    return AshaChatStatus(
+      isLoading: isLoading ?? this.isLoading,
+      lastReplyFromOnlineAi:
+          lastReplyFromOnlineAi ?? this.lastReplyFromOnlineAi,
+      lastMood: lastMood ?? this.lastMood,
+      suggestedMemory: clearSuggestedMemory
+          ? null
+          : (suggestedMemory ?? this.suggestedMemory),
+      statusNote: clearStatusNote ? null : (statusNote ?? this.statusNote),
+    );
+  }
+}
+
+final ashaChatStatusProvider = StateProvider<AshaChatStatus>(
+  (ref) => const AshaChatStatus(),
+);
+
 class AshaChatNotifier extends StateNotifier<List<AshaMessageRecord>> {
   AshaChatNotifier(this._db, this._ref) : super(const []) {
     load();
@@ -354,7 +397,17 @@ class AshaChatNotifier extends StateNotifier<List<AshaMessageRecord>> {
     bool presetSuggestCare = false,
   }) async {
     final cleaned = text.trim();
+    final priorHistory = List<AshaMessageRecord>.of(state);
     final now = DateTime.now();
+
+    _ref.read(ashaChatStatusProvider.notifier).state = _ref
+        .read(ashaChatStatusProvider)
+        .copyWith(
+          isLoading: true,
+          clearSuggestedMemory: true,
+          clearStatusNote: true,
+        );
+
     final userMsg = AshaMessageRecord(
       id: '${now.millisecondsSinceEpoch}-u',
       sender: 'user',
@@ -362,11 +415,13 @@ class AshaChatNotifier extends StateNotifier<List<AshaMessageRecord>> {
       createdAt: now,
     );
     await _db.addAshaMessage(userMsg);
+    if (mounted) state = [...state, userMsg];
 
     final profile = _ref.read(userProfileProvider);
     final language = _ref.read(appLanguageProvider);
     final metrics = _ref.read(pregnancyMetricsProvider);
 
+    // Layer 1: Always run offline safety & intent evaluation first (<5ms).
     final offlineReply = presetReply != null
         ? AshaReply(text: presetReply, suggestCare: presetSuggestCare)
         : AshaCompanionEngine.respond(
@@ -376,10 +431,10 @@ class AshaChatNotifier extends StateNotifier<List<AshaMessageRecord>> {
             pregnancyWeek: metrics.completedWeeks,
           );
 
-    // Hybrid AI: urgent warning signs are always handled immediately offline;
-    // non-urgent free-form questions upgrade to the online AI when connected
-    // and configured, seamlessly falling back to the offline engine otherwise.
+    // Layer 2 & 3: Upgrade non-urgent messages to online AI with multi-turn
+    // history + relevant Notebook memories, then validate with AshaSafetyGuard.
     AshaReply reply = offlineReply;
+    String? statusNote;
     if (presetReply == null && !offlineReply.isUrgent) {
       final onlineClient = _ref.read(onlineAshaClientProvider);
       if (onlineClient.isConfigured) {
@@ -387,14 +442,27 @@ class AshaChatNotifier extends StateNotifier<List<AshaMessageRecord>> {
             _ref.read(isOnlineProvider).valueOrNull ??
             await _ref.read(connectivityMonitorProvider).checkIsOnline();
         if (isOnline) {
+          final memories = AshaMemoryRetriever.selectRelevant(
+            memories: _ref.read(ashaMemoriesProvider),
+            query: cleaned,
+          );
           final cloudReply = await onlineClient.respond(
             input: cleaned,
             profile: profile,
             language: language,
             pregnancyWeek: metrics.completedWeeks,
+            remainingWeeks: metrics.remainingWeeks,
+            history: priorHistory,
+            memories: memories,
           );
           if (cloudReply != null) {
-            reply = cloudReply;
+            reply = AshaSafetyGuard.validateOnlineReply(
+              aiReply: cloudReply,
+              userInput: cleaned,
+              offlineFallback: offlineReply,
+            );
+          } else {
+            statusNote = 'Using offline companion while cloud AI is busy.';
           }
         }
       }
@@ -410,12 +478,22 @@ class AshaChatNotifier extends StateNotifier<List<AshaMessageRecord>> {
     );
     await _db.addAshaMessage(ashaMsg);
     await load();
+
+    _ref.read(ashaChatStatusProvider.notifier).state = AshaChatStatus(
+      isLoading: false,
+      lastReplyFromOnlineAi: reply.fromOnlineAi,
+      lastMood: reply.mood,
+      suggestedMemory: reply.suggestedMemory,
+      statusNote: statusNote,
+    );
+
     return ashaMsg;
   }
 
   Future<void> clearChat() async {
     await _db.clearAshaMessages();
     state = const [];
+    _ref.read(ashaChatStatusProvider.notifier).state = const AshaChatStatus();
   }
 }
 

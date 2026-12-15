@@ -1,6 +1,7 @@
 import '../../core/localization/app_localizations.dart';
 import '../../shared/models/maternal_models.dart';
 import '../../core/localization/tr.dart';
+import 'asha_controller.dart';
 
 class AshaPromptOption {
   const AshaPromptOption({
@@ -26,12 +27,111 @@ class AshaReply {
     this.suggestCare = false,
     this.isUrgent = false,
     this.recommendedRoute,
+    this.mood,
+    this.fromOnlineAi = false,
+    this.suggestedMemory,
   });
 
   final String text;
   final bool suggestCare;
   final bool isUrgent;
   final String? recommendedRoute;
+  final AshaMood? mood;
+  final bool fromOnlineAi;
+  final String? suggestedMemory;
+}
+
+/// Three-layer maternal health safety guard.
+/// Layer 1: Instant offline pre-LLM urgent danger-sign detection.
+/// Layer 3: Post-LLM output validation blocking diagnoses & medication dosages.
+abstract final class AshaSafetyGuard {
+  static const List<String> urgentKeywords = [
+    'bleed',
+    'blood',
+    'omusaayi',
+    'damu',
+    'severe headache',
+    'blurred vision',
+    'blurred',
+    'high fever',
+    'fever',
+    'omusujja',
+    'homa',
+    'fit',
+    'seizure',
+    'convulsion',
+    'severe pain',
+    'not moving',
+    'stopped moving',
+    'less movement',
+    'water broke',
+    'leaking fluid',
+    'faint',
+    'swollen face',
+    'swollen hands',
+    'chest pain',
+    'trouble breathing',
+    'short of breath',
+    'harm myself',
+    'hurt myself',
+    'suicide',
+  ];
+
+  static final RegExp _dosagePattern = RegExp(
+    r'\b\d+\s?(mg|mcg|ml|tablets?|pills?|capsules?|doses?)\b',
+    caseSensitive: false,
+  );
+
+  static final RegExp _diagnosisPattern = RegExp(
+    r'\b(you (definitely |probably )?have|this is|i diagnose|diagnosed with)\s+'
+    r'(preeclampsia|pre-eclampsia|eclampsia|gestational diabetes|anemia|anaemia|infection|miscarriage|placenta previa)\b',
+    caseSensitive: false,
+  );
+
+  /// Returns true if [input] contains any maternal warning sign.
+  static bool hasUrgentRedFlag(String input) {
+    final lower = input.trim().toLowerCase();
+    return urgentKeywords.any(lower.contains);
+  }
+
+  /// Validates an online AI reply before displaying it to the mother.
+  /// Strips/overrides unsafe dosage or diagnostic claims and enforces care routing.
+  static AshaReply validateOnlineReply({
+    required AshaReply aiReply,
+    required String userInput,
+    required AshaReply offlineFallback,
+  }) {
+    final text = aiReply.text.trim();
+    if (text.isEmpty) return offlineFallback;
+
+    // If either user input or model output signals urgency, enforce care routing.
+    final urgent = aiReply.isUrgent || hasUrgentRedFlag(userInput);
+
+    // Block explicit medication dosing or medical diagnoses.
+    final unsafeDosage = _dosagePattern.hasMatch(text);
+    final unsafeDiagnosis = _diagnosisPattern.hasMatch(text);
+    if (unsafeDosage || unsafeDiagnosis) {
+      return AshaReply(
+        text:
+            'I am your supportive companion, not a doctor, so I cannot diagnose conditions or recommend medication doses. Please check with your midwife or clinic for safe, personalized medical guidance.',
+        suggestCare: true,
+        isUrgent: urgent,
+        recommendedRoute: 'care',
+        mood: AshaMood.reassuring,
+        fromOnlineAi: false,
+      );
+    }
+
+    return AshaReply(
+      text: text,
+      suggestCare: aiReply.suggestCare || urgent,
+      isUrgent: urgent,
+      recommendedRoute: urgent ? 'care' : aiReply.recommendedRoute,
+      mood: urgent ? AshaMood.reassuring : (aiReply.mood ?? AshaMood.welcome),
+      fromOnlineAi: true,
+      suggestedMemory: aiReply.suggestedMemory,
+    );
+  }
 }
 
 /// Offline-first contextual maternal companion engine for Asha.
@@ -218,34 +318,14 @@ class AshaCompanionEngine {
     final lower = input.trim().toLowerCase();
     final name = profile.preferredName.isEmpty ? 'Mama' : profile.preferredName;
 
-    const urgentKeywords = [
-      'bleed',
-      'blood',
-      'omusaayi',
-      'damu',
-      'severe headache',
-      'headache',
-      'blurred',
-      'fever',
-      'omusujja',
-      'homa',
-      'fit',
-      'seizure',
-      'convulsion',
-      'severe pain',
-      'not moving',
-      'stopped moving',
-      'water broke',
-      'faint',
-    ];
-
-    if (urgentKeywords.any(lower.contains)) {
+    if (AshaSafetyGuard.hasUrgentRedFlag(lower)) {
       return AshaReply(
         text:
             tr('I hear you, {name}. I am your supportive companion, not a doctor, so I cannot diagnose symptoms. Because you mentioned a potential warning sign, please go straight to your nearest health facility or contact a verified midwife right away — do not wait.', {'name': name}),
         suggestCare: true,
         isUrgent: true,
         recommendedRoute: 'care',
+        mood: AshaMood.reassuring,
       );
     }
 
