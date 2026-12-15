@@ -536,6 +536,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 Positioned(
                                   top: 4,
                                   child: _FloatingVibrateMotion(
+                                    amplitude: 3.2,
+                                    breathScale: 0.014,
                                     onTap: isHealthStage
                                         ? widget.onOpenLearning
                                         : widget.onOpenBabyGrowth,
@@ -687,10 +689,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 /// Gently floating bounce + press vibration wrapper shared by the fetus and
 /// the 16/24 stat cards so all three move in harmony at the exact same rate.
 class _FloatingVibrateMotion extends StatefulWidget {
-  const _FloatingVibrateMotion({required this.child, this.onTap});
+  const _FloatingVibrateMotion({
+    required this.child,
+    this.onTap,
+    this.amplitude = 1.0,
+    this.breathScale = 0.004,
+  });
 
   final Widget child;
   final VoidCallback? onTap;
+  final double amplitude;
+  final double breathScale;
 
   @override
   State<_FloatingVibrateMotion> createState() => _FloatingVibrateMotionState();
@@ -731,8 +740,8 @@ class _FloatingVibrateMotionState extends State<_FloatingVibrateMotion>
         final wave = reduceMotion
             ? 0.0
             : math.sin(_floatCtrl.value * 2 * math.pi);
-        final dy = -1.0 * wave;
-        final floatScale = 1.0 + 0.004 * wave;
+        final dy = -widget.amplitude * wave;
+        final floatScale = 1.0 + widget.breathScale * wave;
         final pressScale = 1.0 - 0.025 * _pressCtrl.value;
 
         return Transform.translate(
