@@ -39,6 +39,11 @@ app.*.symbols
 # Obfuscation related
 app.*.map.json
 
+# Local environment & Supabase CLI temp files (never commit secrets)
+.env
+.env.*
+supabase/.temp/
+
 # Android Studio will place build artifacts here
 /android/app/debug
 /android/app/profile
